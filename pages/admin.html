@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetici Paneli - Mühendislik Eğitim Platformu</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <a href="../index.html" class="logo">
+                    <span class="logo-icon">⚙️</span>
+                    <span class="logo-text">Mühendislik Platformu</span>
+                </a>
+                <nav class="navbar">
+                    <a href="../index.html" class="nav-link">Ana Sayfa</a>
+                    <a href="universiteler.html" class="nav-link">Üniversiteleri Keşfet</a>
+                    <a href="yorumlar.html" class="nav-link">Kullanıcı Yorumları</a>
+                    <a href="iletisim.html" class="nav-link">Bize Ulaşın</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="language-switcher">
+                    <button class="lang-btn active" data-lang="tr">Türkçe</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                </div>
+                <button class="btn btn-primary" onclick="logoutUser()" data-tr="Çıkış Yap" data-en="Logout">Çıkış Yap</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="dashboard-container">
+            <aside class="dashboard-sidebar">
+                <nav class="dashboard-nav">
+                    <button class="dashboard-nav-item active" data-tr="Onay Bekleyen Kurslar" data-en="Pending Approval Courses">Onay Bekleyen Kurslar</button>
+                </nav>
+            </aside>
+            
+            <div class="dashboard-content">
+                <div class="dashboard-header">
+                    <h1 data-tr="Yönetici Paneli" data-en="Admin Dashboard">Yönetici Paneli</h1>
+                    <p><span data-tr="Hoş geldiniz," data-en="Welcome,">Hoş geldiniz,</span> <span id="adminName"></span></p>
+                </div>
+                
+                <h2 data-tr="Onay Bekleyen Kurslar" data-en="Pending Approval Courses">Onay Bekleyen Kurslar</h2>
+                <div class="course-list" id="pendingCoursesList"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Hakkımızda</h3>
+                <p>Mühendislik öğrencileri için en kapsamlı eğitim platformu.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Hızlı Bağlantılar</h3>
+                <ul class="footer-links">
+                    <li><a href="../index.html">Ana Sayfa</a></li>
+                    <li><a href="universiteler.html">Üniversiteler</a></li>
+                    <li><a href="yorumlar.html">Yorumlar</a></li>
+                    <li><a href="iletisim.html">İletişim</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/language.js"></script>
+    <script>
+        // Sayfa yüklendiğinde kontrol et
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'giris.html';
+                return;
+            }
+            
+            document.getElementById('adminName').textContent = currentUser.name;
+            
+            // Bekleyen kursları göster
+            displayPendingCourses();
+        });
+        
+        // Bekleyen kursları göster
+        function displayPendingCourses() {
+            const courses = getPendingCourses();
+            const container = document.getElementById('pendingCoursesList');
+            
+            if (courses.length === 0) {
+                container.innerHTML = '<div class="alert alert-success">Onay bekleyen kurs bulunmuyor.</div>';
+                return;
+            }
+            
+            const universities = JSON.parse(localStorage.getItem('universities')) || [];
+            const departments = JSON.parse(localStorage.getItem('departments')) || [];
+            
+            container.innerHTML = courses.map(course => {
+                const uni = universities.find(u => u.id === course.universityId);
+                const dept = departments.find(d => d.id === course.departmentId);
+                
+                return `
+                    <div class="course-item">
+                        <div class="course-info">
+                            <h3>${course.name} (${course.code})</h3>
+                            <div class="course-meta">
+                                ${uni ? uni.name + ' - ' : ''}${dept ? dept.name : ''}<br>
+                                ${course.year}. Sınıf | ${course.type === 'zorunlu' ? 'Zorunlu' : 'Seçmeli'}
+                            </div>
+                        </div>
+                        <div class="course-actions">
+                            <button class="btn-approve" onclick="approveCourse(${course.id})">Onayla</button>
+                            <button class="btn-reject" onclick="rejectCourse(${course.id})">Reddet</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Kurs onayla
+        function approveCourse(courseId) {
+            updateCourseStatus(courseId, 'onaylandi');
+            displayPendingCourses();
+            showAlert('Kurs onaylandı!', 'success');
+        }
+        
+        // Kurs reddet
+        function rejectCourse(courseId) {
+            updateCourseStatus(courseId, 'reddedildi');
+            displayPendingCourses();
+            showAlert('Kurs reddedildi!', 'warning');
+        }
+        
+        // Uyarı mesajı göster
+        function showAlert(message, type) {
+            const container = document.querySelector('.dashboard-content');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.marginBottom = '1rem';
+            container.insertBefore(alertDiv, container.querySelector('h2'));
+            
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
