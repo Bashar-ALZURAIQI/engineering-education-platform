@@ -1102,6 +1102,20 @@ body.dark-mode .footer-bottom {
 }
 
 /* Alert Messages */
+.test-info-box {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #e5e7eb;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: #1f2937;
+}
+
+body.dark-mode .test-info-box {
+    background: #374151;
+    color: #f3f4f6;
+}
+
 .alert {
     padding: 1rem;
     border-radius: 0.5rem;
@@ -1109,16 +1123,31 @@ body.dark-mode .footer-bottom {
 }
 
 .alert-success {
-   background-color: var(--alert-success-bg);
-    color: var(--alert-success-text);
+   background-color: #d1fae5;
+    color: #065f46;
 }
 
 .alert-error {
-    background-color: var(--alert-error-bg);
-    color: var(--alert-error-text);
+    background-color: #fee2e2;
+    color: #991b1b;
 }
 
 .alert-warning {
-    background-color: var(--alert-warning-bg);
-    color: var(--alert-warning-text);
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+body.dark-mode .alert-success {
+    background-color: #064e3b;
+    color: #6ee7b7;
+}
+
+body.dark-mode .alert-error {
+    background-color: #7f1d1d;
+    color: #fca5a5;
+}
+
+body.dark-mode .alert-warning {
+    background-color: #78350f;
+    color: #fcd34d;
 }
