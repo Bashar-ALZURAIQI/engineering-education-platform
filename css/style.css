@@ -169,6 +169,11 @@ body {
     border-radius: 0.25rem;
     font-weight: 500;
     transition: all 0.3s;
+    color: var(--text-color);
+}
+
+body.dark-mode .lang-btn {
+    color: #d1d5db;
 }
 
 .lang-btn.active {
@@ -976,8 +981,12 @@ body.dark-mode .course-meta {
 }
 
 .footer-section p {
-    color: var(--footer-link);
+    color: #d1d5db;
     line-height: 1.6;
+}
+
+body.dark-mode .footer-section p {
+    color: #d1d5db;
 }
 
 .footer-links {
@@ -989,7 +998,7 @@ body.dark-mode .course-meta {
 }
 
 .footer-links a {
-    color: var(--footer-link);
+    color: #d1d5db;
     text-decoration: none;
     transition: color 0.3s;
 }
@@ -1013,7 +1022,11 @@ body.dark-mode .course-meta {
     padding: 1.5rem;
     margin-top: 2rem;
     border-top: 1px solid var(--divider-color);
-    color: var(--footer-link);
+    color: #d1d5db;
+}
+
+body.dark-mode .footer-bottom {
+    color: #d1d5db;
 }
 
 /* Responsive */
