@@ -22,6 +22,9 @@
                 </nav>
             </div>
             <div class="header-right">
+                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span id="themeIcon">🌙</span>
+                     </button>
                 <div class="language-switcher">
                     <button class="lang-btn active" data-lang="tr">Türkçe</button>
                     <button class="lang-btn" data-lang="en">English</button>
@@ -121,6 +124,7 @@
 
     <script src="../js/main.js"></script>
     <script src="../js/language.js"></script>
+    <script src="../js/theme.js"></script>
     <script>
         document.getElementById('contactForm').addEventListener('submit', function(e) {
             e.preventDefault();
