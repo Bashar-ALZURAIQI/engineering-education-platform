@@ -110,6 +110,15 @@
                             </div>
                             
                             <div class="form-group">
+                                   <label class="form-label" for="contentType" data-tr="İçerik Türü" data-en="Content Type">İçerik Türü</label>
+                                <select class="form-select" id="contentType" name="contentType">
+                                    <option value="" data-tr="Seçiniz" data-en="Select">Seçiniz</option>
+                                    <option value="medya" data-tr="Medya (Video)" data-en="Media (Video)">Medya (Video)</option>
+                                    <option value="diger" data-tr="Diğer (Makale/PDF)" data-en="Other (Article/PDF)">Diğer (Makale/PDF)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
                                 <label class="form-label" for="sourceLink" data-tr="Kaynak Link" data-en="Source Link">Kaynak Link</label>
                                 <input type="url" class="form-input" id="sourceLink" name="sourceLink" data-tr-placeholder="Kaynak linkini girin" data-en-placeholder="Enter source link">
                             </div>
@@ -190,24 +199,26 @@
         }
         
         // Fakülte seçimini doldur
+
         document.getElementById('university').addEventListener('change', function() {
+            handleUniversityChange(this.value);
             const universityId = parseInt(this.value);
-            const facultySelect = document.getElementById('faculty');
             const departmentSelect = document.getElementById('department');
-            
-            facultySelect.innerHTML = '<option value="">Fakülte seçin</option>';
-            departmentSelect.innerHTML = '<option value="">Bölüm seçin</option>';
             
             if (universityId) {
                 const faculties = JSON.parse(localStorage.getItem('faculties')) || [];
+                const facultySelect = document.getElementById('faculty');
                 const filteredFaculties = faculties.filter(f => f.universityId === universityId);
                 
+                facultySelect.innerHTML = '<option value="">Fakülte seçin</option>';
                 filteredFaculties.forEach(fac => {
                     const option = document.createElement('option');
                     option.value = fac.id;
                     option.textContent = fac.name;
                     facultySelect.appendChild(option);
                 });
+                       
+                departmentSelect.innerHTML = '<option value="">Bölüm seçin</option>';
             }
         });
         
@@ -249,7 +260,8 @@
                 year: parseInt(document.getElementById('year').value),
                 type: document.getElementById('courseType').value,
                 description: document.getElementById('description').value,
-                link: document.getElementById('sourceLink').value,
+                contentType: document.getElementById('contentType').value || null,
+                sourceLink: document.getElementById('sourceLink').value || null,
                 status: 'beklemede'
             };
             

@@ -51,11 +51,9 @@
 
                 <div class="filter-section">
                     <h3 class="filter-title" data-tr="Fakülte" data-en="Faculty">Fakülte</h3>
-                    <div class="filter-group">
-                        <label class="filter-checkbox">
-                            <input type="checkbox" name="faculty" value="1"> Mühendislik Fakültesi
-                        </label>
-                    </div>
+                    <select class="form-select" id="filterFaculty">
+                        <option value="" data-tr="Tüm Fakülteler" data-en="All Faculties">Tüm Fakülteler</option>
+                    </select>
                 </div>
 
                 <div class="filter-section">
@@ -152,11 +150,14 @@
                     applyFilters();
                 }
             });
+            
+            document.getElementById('searchInput').addEventListener('input', function() {
+                applyFilters();
+            });
         });
 
         function populateFilters() {
             const universities = JSON.parse(localStorage.getItem('universities')) || [];
-            const departments = JSON.parse(localStorage.getItem('departments')) || [];
 
             const uniSelect = document.getElementById('filterUniversity');
             universities.forEach(uni => {
@@ -166,18 +167,65 @@
                 uniSelect.appendChild(option);
             });
 
-            const deptSelect = document.getElementById('filterDepartment');
-            departments.forEach(dept => {
+            populateFacultiesByUniversity(null);
+            populateDepartmentsByFaculty(null);
+        }
+
+        function populateFacultiesByUniversity(universityId) {
+            const faculties = JSON.parse(localStorage.getItem('faculties')) || [];
+            const facultySelect = document.getElementById('filterFaculty');
+            facultySelect.innerHTML = '<option value="">Tüm Fakülteler</option>';
+
+            let filteredFaculties = universityId
+                ? faculties.filter(f => f.universityId === universityId)
+                : faculties;
+
+            filteredFaculties.forEach(fac => {
                 const option = document.createElement('option');
+                option.value = fac.id;
+                option.textContent = fac.name;
+                facultySelect.appendChild(option);
+            });
+        }
+
+        function populateDepartmentsByFaculty(facultyId) {
+            const departments = JSON.parse(localStorage.getItem('departments')) || [];
+            const deptSelect = document.getElementById('filterDepartment');
+            deptSelect.innerHTML = '<option value="">Tüm Bölümler</option>';
+
+            let filteredDepartments = facultyId
+                ? departments.filter(d => d.facultyId === facultyId)
+                : departments;
+
+            filteredDepartments.forEach(dept => {
+            const option = document.createElement('option');
                 option.value = dept.id;
                 option.textContent = dept.name;
                 deptSelect.appendChild(option);
             });
         }
 
+        document.getElementById('filterUniversity').addEventListener('change', function() {
+            const universityId = this.value ? parseInt(this.value) : null;
+            populateFacultiesByUniversity(universityId);
+            populateDepartmentsByFaculty(null);
+            applyFilters();
+        });
+
+        document.getElementById('filterFaculty').addEventListener('change', function() {
+            const facultyId = this.value ? parseInt(this.value) : null;
+            populateDepartmentsByFaculty(facultyId);
+            applyFilters();
+        });
+
+        document.getElementById('filterDepartment').addEventListener('change', function() {
+            applyFilters();
+        });
+
         function applyFilters() {
             const filters = {
                 universityId: parseInt(document.getElementById('filterUniversity').value) || null,
+                facultyId: parseInt(document.getElementById('filterFaculty').value) || null,
                 departmentId: parseInt(document.getElementById('filterDepartment').value) || null,
                 year: parseInt(document.querySelector('input[name="year"]:checked')?.value) || null,
                 type: document.querySelector('input[name="type"]:checked')?.value || null,
@@ -188,6 +236,9 @@
 
             if (filters.universityId) {
                 courses = courses.filter(c => c.universityId === filters.universityId);
+            }
+             if (filters.facultyId) {
+                courses = courses.filter(c => c.facultyId === filters.facultyId);
             }
             if (filters.departmentId) {
                 courses = courses.filter(c => c.departmentId === filters.departmentId);

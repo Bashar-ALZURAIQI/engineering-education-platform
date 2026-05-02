@@ -347,6 +347,8 @@ function addCourse(courseData) {
     const newCourse = {
         id: courses.length + 1,
         ...courseData,
+        contentType: courseData.contentType || null,
+        sourceLink: courseData.sourceLink || null,
         addedBy: currentUser ? currentUser.id : null,
         status: 'beklemede'
     };
@@ -459,6 +461,10 @@ function filterCourses(filters) {
         courses = courses.filter(c => c.universityId === filters.universityId);
     }
     
+    if (filters.facultyId) {
+        courses = courses.filter(c => c.facultyId === filters.facultyId);
+    }
+
     if (filters.departmentId) {
         courses = courses.filter(c => c.departmentId === filters.departmentId);
     }
@@ -544,4 +550,66 @@ function createStars(rating, interactive = false) {
 function formatDate(dateString) {
     const date = new Date(dateString);
     return date.toLocaleDateString('tr-TR');
+}
+
+// Arama çubuğu sıfırlama ve filtreleme fonksiyonu
+function handleSearch(searchValue) {
+    if (!searchValue || searchValue.trim() === '') {
+        applyFilters();
+        return;
+    }
+    applyFilters();
+}
+
+// Üniversite değişiminde fakülte ve bölüm sıfırlama fonksiyonu
+function handleUniversityChange(universityId) {
+    const faculties = JSON.parse(localStorage.getItem('faculties')) || [];
+    const departments = JSON.parse(localStorage.getItem('departments')) || [];
+    
+    const facultySelect = document.getElementById('filterFaculty') || document.getElementById('faculty');
+    const departmentSelect = document.getElementById('filterDepartment') || document.getElementById('department');
+    
+    if (facultySelect) {
+        facultySelect.innerHTML = '<option value="">Fakülte seçin</option>';
+        if (universityId) {
+            const filteredFaculties = faculties.filter(f => f.universityId === parseInt(universityId));
+            filteredFaculties.forEach(fac => {
+                const option = document.createElement('option');
+                option.value = fac.id;
+                option.textContent = fac.name;
+                facultySelect.appendChild(option);
+            });
+        }
+    }
+    
+    if (departmentSelect) {
+        departmentSelect.innerHTML = '<option value="">Bölüm seçin</option>';
+    }
+}
+
+// Kurs gönderme fonksiyonu - contentType ve sourceLink dahil
+function submitCourse(courseData) {
+    const courses = JSON.parse(localStorage.getItem('courses')) || [];
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    
+    const newCourse = {
+        id: courses.length + 1,
+        universityId: courseData.universityId,
+        facultyId: courseData.facultyId,
+        departmentId: courseData.departmentId,
+        name: courseData.name,
+        code: courseData.code,
+        year: courseData.year,
+        type: courseData.type,
+        description: courseData.description || '',
+        contentType: courseData.contentType || null,
+        sourceLink: courseData.sourceLink || null,
+        addedBy: currentUser ? currentUser.id : null,
+        status: 'beklemede'
+    };
+    
+    courses.push(newCourse);
+    localStorage.setItem('courses', JSON.stringify(courses));
+    
+    return newCourse;
 }

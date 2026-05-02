@@ -154,32 +154,32 @@
         }
 
         function loadMedia() {
-            let mediaItems = getMediaByCourse(currentCourseId);
-            mediaItems = sortMediaByLikes(mediaItems);
+            const allCourses = 
+            JSON.parse(localStorage.getItem('courses')) || [];
+
+            const mediaCourses = allCourses.filter(c => 
+            c.contentType === 'medya' && c.sourceLink && c.id !== 
+            parseInt(currentCourseId));
 
             const container = document.getElementById('mediaList');
 
-            if (mediaItems.length === 0) {
+            if (mediaCourses.length === 0) {
                 container.innerHTML = '<div class="alert alert-warning">Medya kaynağı bulunmuyor.</div>';
                 return;
             }
 
-            container.innerHTML = mediaItems.map(media => `
+            container.innerHTML = mediaCourses.map(course => `
                 <div class="media-item">
                     <div class="media-header">
-                        <span class="media-channel">${media.channelName}</span>
+                        <span class="media-channel">${course.name}(${course.code})</span>
                         <div class="media-actions">
-                            <button class="btn-like" id="like-${media.id}" onclick="handleLike(${media.id}, true)">
-                                👍 ${media.likes}
-                            </button>
-                            <button class="btn-like" id="dislike-${media.id}" onclick="handleLike(${media.id}, false)">
-                                👎 ${media.dislikes}
-                            </button>
+                            <span class="media-meta">${course.year}.sınıf</span>
                         </div>
                     </div>
-                    <p>${media.description}</p>
-                    <a href="${media.link}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
-                        İzle
+                    <p>${course.description|| 'Açıklama yok.'}</p>
+                    <a href="${course.sourceLink}" target="_blank" 
+                    class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
+                        Derse Git
                     </a>
                 </div>
             `).join('');
@@ -225,11 +225,44 @@
             event.target.classList.add('active');
 
             if (tabName === 'articles') {
+                loadArticles();
+
                 document.getElementById('subTabArticles').classList.add('active');
             } else {
                 document.getElementById('subTabRating').classList.add('active');
             }
         }
+        function loadArticles() {
+  const allCourses =
+    JSON.parse(localStorage.getItem('courses')) || [];
+
+  const articleCourses = allCourses.filter(c =>
+    c.contentType === 'diger' && c.sourceLink && c.id !==
+    parseInt(currentCourseId));
+
+  const container =
+    document.getElementById('subTabArticles');
+
+  if (articleCourses.length === 0) {
+    container.innerHTML = '<div class="alert alert-warning">Makale bulunmuyor.</div>';
+    return;
+  }
+
+  container.innerHTML = articleCourses.map(course => `
+    <div class="media-item">
+        <div class="media-header">
+            <span class="media-channel">${course.name} (${course.code})</span>
+            <div class="media-actions">
+                <span class="media-meta">${course.year}. Sınıf</span>
+            </div>
+        </div>
+        <p>${course.description || 'Açıklama yok.'}</p>
+        <a href="${course.sourceLink}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
+            Kaynağa Git
+        </a>
+    </div>
+  `).join('');
+}
     </script>
     <script src="../js/theme.js"></script>
 </body>
