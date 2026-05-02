@@ -107,5 +107,23 @@
     <script src="js/main.js"></script>
     <script src="js/language.js"></script>
     <script src="js/theme.js"></script>
+    <script>
+        // Oturum kontrolü - giriş yapılmışsa butonu güncelle
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                const loginBtn = document.querySelector('.header-right a.btn-primary');
+                if (loginBtn) {
+                    if (currentUser.role === 'admin') {
+                        loginBtn.href = 'pages/admin.html';
+                        loginBtn.textContent = 'Yönetici Paneli';
+                    } else {
+                        loginBtn.href = 'pages/ogrenci.html';
+                        loginBtn.textContent = 'Öğrenci Paneli';
+                    }
+                }
+            }
+        });
+    </script>
 </body>
 </html>

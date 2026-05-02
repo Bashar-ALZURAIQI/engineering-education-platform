@@ -105,22 +105,47 @@
     <script src="../js/language.js"></script>
     <script src="../js/theme.js"></script>
     <script>
+        // GÖREV 2: Dahili sayfalardan giriş desteği
+        document.addEventListener('DOMContentLoaded', function() {
+            // URL parametrelerini kontrol et (returnUrl varsa sakla)
+            const urlParams = new URLSearchParams(window.location.search);
+            const returnUrl = urlParams.get('returnUrl');
+            if (returnUrl) {
+                localStorage.setItem('returnUrl', returnUrl);
+            }
+
+            // Zaten giriş yapılmışsa uygun sayfaya yönlendir
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                if (currentUser.role === 'admin') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'ogrenci.html';
+                }
+            }
+        });
+
         // Giriş formu işlemleri
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            
+
             const user = loginUser(email, password);
-            
+
             const alertDiv = document.getElementById('alertMessage');
-            
+
             if (user) {
                 alertDiv.innerHTML = '<div class="alert alert-success">Giriş başarılı! Yönlendiriliyorsunuz...</div>';
-                
+
                 setTimeout(function() {
-                    if (user.role === 'admin') {
+                    // Saklanmış returnUrl varsa oraya yönlendir
+                    const returnUrl = localStorage.getItem('returnUrl');
+                    if (returnUrl) {
+                        localStorage.removeItem('returnUrl');
+                        window.location.href = returnUrl;
+                    } else if (user.role === 'admin') {
                         window.location.href = 'admin.html';
                     } else {
                         window.location.href = 'ogrenci.html';
