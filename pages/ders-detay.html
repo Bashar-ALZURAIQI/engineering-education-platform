@@ -154,35 +154,27 @@
         }
 
         function loadMedia() {
-            const allCourses = 
-            JSON.parse(localStorage.getItem('courses')) || [];
-
-            const mediaCourses = allCourses.filter(c => 
-            c.contentType === 'medya' && c.sourceLink && c.id !== 
-            parseInt(currentCourseId));
-
+            const course = getCourseDetails(currentCourseId);
             const container = document.getElementById('mediaList');
 
-            if (mediaCourses.length === 0) {
-                container.innerHTML = '<div class="alert alert-warning">Medya kaynağı bulunmuyor.</div>';
-                return;
-            }
-
-            container.innerHTML = mediaCourses.map(course => `
-                <div class="media-item">
-                    <div class="media-header">
-                        <span class="media-channel">${course.name}(${course.code})</span>
-                        <div class="media-actions">
-                            <span class="media-meta">${course.year}.sınıf</span>
-                        </div>
+           if (course && course.contentType === 'medya' && course.sourceLink) {
+                container.innerHTML = `
+                    <div class="media-item">
+                        <div class="media-header">
+                            <span class="media-channel">${course.name} (${course.code})</span>
+                            <div class="media-actions">
+                                <span class="media-meta">${course.year}. Sınıf</span>
+                            </div>
                     </div>
-                    <p>${course.description|| 'Açıklama yok.'}</p>
-                    <a href="${course.sourceLink}" target="_blank" 
-                    class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
-                        Derse Git
-                    </a>
-                </div>
-            `).join('');
+                    <p>${course.description || 'Açıklama yok.'}</p>
+                        <a href="${course.sourceLink}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
+                            Derse Git
+                        </a>
+                        </div>
+                    `;
+            } else {
+                container.innerHTML = '<div class="alert alert-warning">Medya kaynağı bulunmuyor.</div>';
+            }
         }
 
         function handleLike(mediaId, isLike) {
@@ -233,35 +225,29 @@
             }
         }
         function loadArticles() {
-  const allCourses =
-    JSON.parse(localStorage.getItem('courses')) || [];
-
-  const articleCourses = allCourses.filter(c =>
-    c.contentType === 'diger' && c.sourceLink && c.id !==
-    parseInt(currentCourseId));
+            const course = getCourseDetails(currentCourseId);
 
   const container =
     document.getElementById('subTabArticles');
 
-  if (articleCourses.length === 0) {
-    container.innerHTML = '<div class="alert alert-warning">Makale bulunmuyor.</div>';
-    return;
-  }
-
-  container.innerHTML = articleCourses.map(course => `
-    <div class="media-item">
-        <div class="media-header">
-            <span class="media-channel">${course.name} (${course.code})</span>
-            <div class="media-actions">
-                <span class="media-meta">${course.year}. Sınıf</span>
+  if (course && course.contentType === 'diger' && course.sourceLink) {
+                container.innerHTML = `
+                    <div class="media-item">
+                        <div class="media-header">
+                            <span class="media-channel">${course.name} (${course.code})</span>
+                            <div class="media-actions">
+                                <span class="media-meta">${course.year}. Sınıf</span>
             </div>
         </div>
         <p>${course.description || 'Açıklama yok.'}</p>
-        <a href="${course.sourceLink}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
-            Kaynağa Git
-        </a>
-    </div>
-  `).join('');
+                        <a href="${course.sourceLink}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
+                            Kaynağa Git
+                        </a>
+                        </div>                        
+         `;
+            } else {
+                container.innerHTML = '<div class="alert alert-warning">Makale bulunmuyor.</div>';
+            }
 }
     </script>
     <script src="../js/theme.js"></script>
