@@ -74,6 +74,8 @@ function initDatabase() {
                 courseCode: 'BM101',
                 year: 1,
                 type: 'zorunlu',
+                courseDescription: 'Bu ders, temel veri yapıları (diziler, bağlı listeler, ağaçlar, grafikler) ve algoritma analizini kapsar. Öğrenciler karmaşıklık analizi, sıralama algoritmaları ve veri yapılarının uygulamalarını öğrenir.',
+                courseDescriptions: [],
                 status: 'onaylandi',
                 resources: [
                     {
@@ -114,6 +116,8 @@ function initDatabase() {
                 courseCode: 'EE201',
                 year: 2,
                 type: 'zorunlu',
+                courseDescription: 'Elektrik devrelerinin analizi ve tasarımı için temel kavramlar. Kirchhoff kanunları, Thevenin ve Norton eşdeğer devreleri, AC/DC devre analizi.',
+                courseDescriptions: [],
                 status: 'onaylandi',
                 resources: []
             },
@@ -126,6 +130,8 @@ function initDatabase() {
                 courseCode: 'ME101',
                 year: 1,
                 type: 'zorunlu',
+                courseDescription: 'Enerji dönüşümleri ve ısı transferi konularını kapsar. Termodinamik yasaları, entropi, buhar çevrimleri.',
+                courseDescriptions: [],
                 status: 'onaylandi',
                 resources: []
             },
@@ -138,6 +144,8 @@ function initDatabase() {
                 courseCode: 'BM102',
                 year: 1,
                 type: 'zorunlu',
+                courseDescription: 'Java ve C++ dillerinde nesne yönelimli programlama teknikleri. Sınıflar, kalıtım, polimorfizm, arayüzler.',
+                courseDescriptions: [],
                 status: 'onaylandi',
                 resources: []
             },
@@ -150,6 +158,8 @@ function initDatabase() {
                 courseCode: 'EE301',
                 year: 3,
                 type: 'zorunlu',
+                courseDescription: 'Sinyal işleme ve sistem analizi temelleri. Fourier dönüşümü, Laplace dönüşümü, frekans analizi.',
+                courseDescriptions: [],
                 status: 'onaylandi',
                 resources: []
             }
@@ -223,6 +233,8 @@ function migrateCourseData() {
     let migrated = false;
 
     courses = courses.map(course => {
+        let needsSave = false;
+
         // Eğer resources alanı yoksa eski yapıdan dönüştür
         if (!course.resources) {
             migrated = true;
@@ -235,7 +247,7 @@ function migrateCourseData() {
                     id: generateResourceId(),
                     type: resType,
                     link: course.sourceLink,
-                    description: course.description || '',
+                    description: course.resourceDescription || course.description || '',
                     submittedBy: course.addedBy || null,
                     likes: 0,
                     dislikes: 0
@@ -243,13 +255,32 @@ function migrateCourseData() {
             }
 
             // name -> courseName, code -> courseCode olarak dönüştür
-            return {
+            // description -> courseDescription olarak taşı
+            course = {
                 ...course,
                 courseName: course.courseName || course.name || '',
                 courseCode: course.courseCode || course.code || '',
+                courseDescription: course.courseDescription || course.description || '',
                 resources: resources
             };
         }
+
+        // resources var ama courseDescription yoksa eski description'dan al
+        if (!course.courseDescription && course.description) {
+            migrated = true;
+            course.courseDescription = course.description;
+        }
+
+        // Eski courseDescription'ı courseDescriptions dizisine taşı
+        if (course.courseDescription && !course.courseDescriptions) {
+            course.courseDescriptions = [];
+            needsSave = true;
+        }
+
+        if (needsSave) {
+            migrated = true;
+        }
+
         return course;
     });
 
@@ -397,16 +428,16 @@ function addCourse(courseData) {
         // Mevcut kursa yeni kaynak ekle
         const existingCourse = courses[existingCourseIndex];
 
-            // Yeni kaynak oluştur
-            const newResource = {
-                id: generateResourceId(),
-                type: courseData.contentType === 'medya' ? 'Media' : 'Article',
-                link: courseData.sourceLink || '',
-                description: courseData.description || '',
-                submittedBy: currentUser ? currentUser.id : null,
-                likes: 0,
-                dislikes: 0
-            };
+        // Yeni kaynak oluştur
+        const newResource = {
+            id: generateResourceId(),
+            type: courseData.contentType === 'medya' ? 'Media' : 'Article',
+            link: courseData.sourceLink || '',
+            description: courseData.resourceDescription || courseData.description || '',
+            submittedBy: currentUser ? currentUser.id : null,
+            likes: 0,
+            dislikes: 0
+        };
 
         // Kaynaklar dizisini başlat (yoksa)
         if (!existingCourse.resources) {
@@ -414,6 +445,19 @@ function addCourse(courseData) {
         }
 
         existingCourse.resources.push(newResource);
+
+        // Kurs açıklaması - her öğrencinin açıklamasını ayrı sakla
+        if (courseData.courseDescription) {
+            if (!existingCourse.courseDescriptions) {
+                existingCourse.courseDescriptions = [];
+            }
+            existingCourse.courseDescriptions.push({
+                studentId: currentUser ? currentUser.id : null,
+                studentName: currentUser ? currentUser.name : 'Bilinmeyen',
+                text: courseData.courseDescription,
+                date: new Date().toISOString().split('T')[0]
+            });
+        }
 
         // Durum beklemede ise onaylıya çevirme, mevcut durumu koru
         // Eğer mevcut kurs reddedildiyse tekrar bekleme al
@@ -437,17 +481,24 @@ function addCourse(courseData) {
         courseCode: courseData.code,
         year: courseData.year,
         type: courseData.type,
+        courseDescription: courseData.courseDescription || '',
+        courseDescriptions: courseData.courseDescription ? [{
+            studentId: currentUser ? currentUser.id : null,
+            studentName: currentUser ? currentUser.name : 'Bilinmeyen',
+            text: courseData.courseDescription,
+            date: new Date().toISOString().split('T')[0]
+        }] : [],
         status: 'beklemede',
         resources: []
     };
 
     // Eğer kaynak bilgisi varsa ilk kaynağı ekle
-    if (courseData.sourceLink || courseData.description) {
+    if (courseData.sourceLink || courseData.resourceDescription || courseData.description) {
         newCourse.resources.push({
             id: generateResourceId(),
             type: courseData.contentType === 'medya' ? 'Media' : 'Article',
             link: courseData.sourceLink || '',
-            description: courseData.description || '',
+            description: courseData.resourceDescription || courseData.description || '',
             submittedBy: currentUser ? currentUser.id : null,
             likes: 0,
             dislikes: 0
