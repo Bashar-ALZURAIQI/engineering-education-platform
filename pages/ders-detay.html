@@ -158,17 +158,32 @@
                 ${course.year}. Sınıf | ${course.type === 'zorunlu' ? 'Zorunlu' : 'Seçmeli'}
             `;
 
-            // GÖREV 7: Açıklama kısmında tüm kaynakları listele
-            let descHtml = 'Ders açıklaması bulunmuyor.';
-            if (course.resources && course.resources.length > 0) {
-                descHtml = '<h3 style="margin-bottom: 1rem;">Mevcut Kaynaklar (' + course.resources.length + ')</h3>';
-                descHtml += course.resources.map(r => `
-                    <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem;">
-                        <strong>${r.type === 'Media' ? '🎬 Medya' : '📄 Makale'}:</strong> ${r.description || 'Açıklama yok'}<br>
-                        ${r.link ? '<a href="' + r.link + '" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block; font-size: 0.85rem; padding: 0.25rem 0.75rem;">Derse Git</a>' : ''}
+            // GÖREV 7: Açıklama kısmında kurs açıklamasını ve öğrenci açıklamalarını göster
+            let descHtml = '';
+
+            // Tekil kurs açıklaması (eski veriler için)
+            if (course.courseDescription) {
+                descHtml += `<p>${course.courseDescription}</p>`;
+            }
+
+            // Öğrencilerin yazdığı açıklamaları göster
+            if (course.courseDescriptions && course.courseDescriptions.length > 0) {
+                descHtml += '<h3 style="margin: 1.5rem 0 1rem;">Öğrenci Açıklamaları</h3>';
+                descHtml += course.courseDescriptions.map(d => `
+                    <div style="margin-bottom: 1rem; padding: 1rem; background: var(--bg-color); border-radius: 0.5rem; border-left: 3px solid var(--primary);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="color: var(--primary);">${d.studentName || 'Bilinmeyen Öğrenci'}</strong>
+                            <span style="font-size: 0.8rem; color: var(--gray);">${d.date}</span>
+                        </div>
+                        <p>${d.text}</p>
                     </div>
                 `).join('');
             }
+
+            if (!descHtml) {
+                descHtml = '<p>Ders açıklaması bulunmuyor.</p>';
+            }
+
             document.getElementById('courseDescription').innerHTML = descHtml;
 
             loadMedia();

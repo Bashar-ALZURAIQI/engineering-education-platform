@@ -110,6 +110,14 @@
                             </div>
 
                             <div class="form-group">
+                                <label class="form-label" for="courseDescription" data-tr="Ders Açıklaması" data-en="Course Description">Ders Açıklaması</label>
+                                <textarea class="form-textarea" id="courseDescription" name="courseDescription" data-tr-placeholder="Bu ders ne hakkında? Genel açıklama yazın." data-en-placeholder="What is this course about? Write a general description."></textarea>
+                            </div>
+
+                            <hr style="margin: 1.5rem 0; border: 1px solid var(--tab-border);">
+                            <h3 style="margin-bottom: 1rem; color: var(--primary);">Kaynak Bilgileri</h3>
+
+                            <div class="form-group">
                                    <label class="form-label" for="contentType" data-tr="İçerik Türü" data-en="Content Type">İçerik Türü</label>
                                 <select class="form-select" id="contentType" name="contentType">
                                     <option value="" data-tr="Seçiniz" data-en="Select">Seçiniz</option>
@@ -124,8 +132,8 @@
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label" for="description" data-tr="Açıklama" data-en="Description">Açıklama</label>
-                                <textarea class="form-textarea" id="description" name="description" data-tr-placeholder="Ders açıklamasını girin" data-en-placeholder="Enter course description"></textarea>
+                                <label class="form-label" for="resourceDescription" data-tr="Kaynak Açıklaması" data-en="Resource Description">Kaynak Açıklaması</label>
+                                <textarea class="form-textarea" id="resourceDescription" name="resourceDescription" data-tr-placeholder="Bu kaynak ne anlatıyor? Video/makale hakkında kısa açıklama." data-en-placeholder="What does this resource explain? Short description of the video/article."></textarea>
                             </div>
 
                             <button type="submit" class="form-button" data-tr="Gönder" data-en="Submit">Gönder</button>
@@ -276,9 +284,10 @@
                 code: document.getElementById('courseCode').value,
                 year: parseInt(document.getElementById('year').value),
                 type: document.getElementById('courseType').value,
-                description: document.getElementById('description').value,
+                courseDescription: document.getElementById('courseDescription').value,
                 contentType: document.getElementById('contentType').value || null,
                 sourceLink: document.getElementById('sourceLink').value || null,
+                resourceDescription: document.getElementById('resourceDescription').value || '',
                 status: 'beklemede'
             };
 
@@ -287,7 +296,7 @@
             const alertDiv = document.getElementById('courseAlert');
 
             if (result.merged) {
-                alertDiv.innerHTML = '<div class="alert alert-warning">Bu kurs zaten mevcut! Kaynağınız mevcut kursa eklendi.</div>';
+                alertDiv.innerHTML = '<div class="alert alert-success">Kaynağınız mevcut kursa başarıyla eklendi!</div>';
             } else {
                 alertDiv.innerHTML = '<div class="alert alert-success">Kurs başarıyla eklendi! Onay bekliyor.</div>';
             }
@@ -369,6 +378,23 @@
             // Başlık
             document.getElementById('studentModalTitle').textContent = isDisabled ? 'Kurs Detayları (Salt Okunur)' : 'Kurs Düzenle';
 
+            // Diğer öğrencilerin açıklamalarını göster
+            const otherDescContainer = document.getElementById('modalOtherDescriptions');
+            if (course.courseDescriptions && course.courseDescriptions.length > 0) {
+                otherDescContainer.innerHTML = `
+                    <h3 style="margin: 1rem 0 0.5rem;">Diğer Öğrenci Açıklamaları</h3>
+                    ${course.courseDescriptions.map(d => `
+                        <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem; border-left: 3px solid var(--primary);">
+                            <strong style="color: var(--primary); font-size: 0.85rem;">${d.studentName || 'Bilinmeyen'}</strong>
+                            <span style="font-size: 0.75rem; color: var(--gray); float: right;">${d.date}</span>
+                            <p style="margin-top: 0.25rem; font-size: 0.9rem;">${d.text}</p>
+                        </div>
+                    `).join('')}
+                `;
+            } else {
+                otherDescContainer.innerHTML = '';
+            }
+
             // Form alanları
             const fieldsContainer = document.getElementById('studentModalFields');
             const userResources = course.resources ? course.resources.filter(r => r.submittedBy === currentUser.id) : [];
@@ -398,6 +424,11 @@
                         <option value="4" ${course.year === 4 ? 'selected' : ''}>4. Sınıf</option>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label class="form-label">Ders Açıklaması</label>
+                    <textarea class="form-textarea" id="modalCourseDescription" ${isDisabled ? 'disabled' : ''}>${course.courseDescription || ''}</textarea>
+                </div>
+                <div id="modalOtherDescriptions"></div>
                 <h3 style="margin: 1rem 0 0.5rem;">Kaynaklarım</h3>
                 ${userResources.length > 0 ? userResources.map(r => `
                     <div class="resource-item" style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem;">
@@ -433,7 +464,8 @@
                 courseName: document.getElementById('modalCourseName').value,
                 courseCode: document.getElementById('modalCourseCode').value,
                 type: document.getElementById('modalCourseType').value,
-                year: parseInt(document.getElementById('modalYear').value)
+                year: parseInt(document.getElementById('modalYear').value),
+                courseDescription: document.getElementById('modalCourseDescription').value
             };
 
             const updated = updateCourse(courseId, updatedData);
