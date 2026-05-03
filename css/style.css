@@ -900,6 +900,28 @@ body.dark-mode .course-meta {
     border-color: var(--danger);
 }
 
+.btn-like:hover {
+    background-color: var(--like-hover-bg);
+}
+
+.btn-like.liked:hover {
+    background-color: var(--secondary);
+}
+
+.btn-dislike:hover {
+    background-color: var(--like-hover-bg);
+}
+
+.btn-dislike.disliked:hover {
+    background-color: var(--danger);
+}
+
+.btn-dislike.disliked {
+    background-color: var(--danger);
+    color: var(--white);
+    border-color: var(--danger);
+}
+
 .sub-tabs {
     display: flex;
     gap: 1rem;
@@ -1150,4 +1172,204 @@ body.dark-mode .alert-error {
 body.dark-mode .alert-warning {
     background-color: #78350f;
     color: #fcd34d;
+}
+
+/* GÖREV 3: Yorumlar sayfası tema desteği */
+.reviews-container {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+    margin-top: 1rem;
+}
+
+.reviews-container .section-title {
+    color: var(--text-color);
+}
+
+/* GÖREV 4: Modal stilleri */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+.modal-overlay.modal-active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--card-bg);
+    border-radius: 1rem;
+    max-width: 700px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--tab-border);
+}
+
+.modal-header h2 {
+    color: var(--text-color);
+    font-size: 1.25rem;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--gray);
+    transition: color 0.3s;
+}
+
+.modal-close:hover {
+    color: var(--danger);
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--tab-border);
+    flex-wrap: wrap;
+}
+
+.modal-cancel {
+    background-color: var(--gray);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+/* GÖREV 4 & 5: Kurs tıklanabilir stil */
+.course-item-clickable {
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.course-item-clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* GÖREV 4 & 5: Kaynak öğesi stilleri */
+.resource-item {
+    padding: 0.75rem;
+    background: var(--bg-color);
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.resource-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.resource-type-badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-media {
+    background-color: var(--primary);
+    color: var(--white);
+}
+
+.badge-article {
+    background-color: var(--secondary);
+    color: var(--white);
+}
+
+.resource-link {
+    font-size: 0.85rem;
+    color: var(--primary);
+    word-break: break-all;
+}
+
+.resource-desc {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-color);
+}
+
+/* GÖREV 5: Öğrenci buton stilleri */
+.btn-view-details {
+    background-color: var(--primary);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+
+.btn-edit {
+    background-color: var(--warning);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-go-course {
+    background-color: var(--secondary);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-decoration: none;
+    display: inline-block;
+}
+
+/* GÖREV 7: Alt tab içerik */
+.sub-tab-content {
+    display: none;
+}
+
+.sub-tab-content.active {
+    display: block;
+}
+
+/* GÖREV 7: Beğenme butonu */
+.btn-dislike {
+    border-color: var(--like-border);
+}
+
+.btn-dislike:hover {
+    background-color: var(--danger);
+    color: var(--white);
+    border-color: var(--danger);
 }

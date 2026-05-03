@@ -143,6 +143,15 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             populateFilters();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const universityFromUrl = urlParams.get('university');
+
+            if (universityFromUrl) {
+                document.getElementById('filterUniversity').value = universityFromUrl;
+                handleUniversityChange(universityFromUrl);
+            }
+
             applyFilters();
 
             document.getElementById('searchInput').addEventListener('keyup', function(e) {
@@ -150,7 +159,7 @@
                     applyFilters();
                 }
             });
-            
+
             document.getElementById('searchInput').addEventListener('input', function() {
                 applyFilters();
             });
@@ -251,9 +260,9 @@
             }
             if (filters.search) {
                 const searchLower = filters.search.toLowerCase();
-                courses = courses.filter(c => 
-                    c.name.toLowerCase().includes(searchLower) ||
-                    c.code.toLowerCase().includes(searchLower)
+                courses = courses.filter(c =>
+                    ((c.courseName || c.name || '').toLowerCase().includes(searchLower)) ||
+                    ((c.courseCode || c.code || '').toLowerCase().includes(searchLower))
                 );
             }
 
@@ -273,12 +282,15 @@
                 const uni = universities.find(u => u.id === course.universityId);
                 const typeClass = course.type === 'zorunlu' ? 'type-zorunlu' : 'type-secmeli';
                 const typeText = course.type === 'zorunlu' ? 'Zorunlu' : 'Seçmeli';
+                const courseName = course.courseName || course.name || 'Bilinmeyen Ders';
+                const courseCode = course.courseCode || course.code || '---';
+                const resourceCount = course.resources ? course.resources.length : 0;
 
                 return `
                     <a href="ders-detay.html?id=${course.id}" class="course-card">
-                        <div class="course-code">${course.code}</div>
-                        <div class="course-name">${course.name}</div>
-                        <div class="course-meta">${uni ? uni.name : ''} | ${course.year}. Sınıf</div>
+                        <div class="course-code">${courseCode}</div>
+                        <div class="course-name">${courseName}</div>
+                        <div class="course-meta">${uni ? uni.name : ''} | ${course.year}. Sınıf | ${resourceCount} Kaynak</div>
                         <span class="course-type ${typeClass}">${typeText}</span>
                     </a>
                 `;

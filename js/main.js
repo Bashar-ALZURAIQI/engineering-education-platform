@@ -10,13 +10,13 @@ document.addEventListener('DOMContentLoaded', function() {
 function initApp() {
     // Veritabanı başlangıç verilerini yükle
     initDatabase();
-    
+
     // İstatistikleri güncelle
     updateStatistics();
-    
+
     // Öne çıkan üniversiteleri göster
     displayFeaturedUniversities();
-    
+
     // Kullanıcı oturumunu kontrol et
     checkUserSession();
 }
@@ -62,7 +62,7 @@ function initDatabase() {
         localStorage.setItem('departments', JSON.stringify(departments));
     }
 
-    // Kurslar için yerel depolama kontrolü
+    // Kurslar için yerel depolama kontrolü - yeni resources yapısı ile
     if (!localStorage.getItem('courses')) {
         const courses = [
             {
@@ -70,64 +70,95 @@ function initDatabase() {
                 universityId: 1,
                 facultyId: 1,
                 departmentId: 1,
-                name: 'Veri Yapıları ve Algoritmalar',
-                code: 'BM101',
+                courseName: 'Veri Yapıları ve Algoritmalar',
+                courseCode: 'BM101',
                 year: 1,
                 type: 'zorunlu',
-                description: 'Bu ders, temel veri yapıları (diziler, bağlı listeler, ağaçlar, grafiklar) ve algoritma analizini kapsar.',
-                status: 'onaylandi'
+                status: 'onaylandi',
+                resources: [
+                    {
+                        id: 1,
+                        type: 'Media',
+                        link: '#',
+                        description: 'Veri yapıları Giriş - Bağlı Listeler',
+                        submittedBy: 2,
+                        likes: 150,
+                        dislikes: 5
+                    },
+                    {
+                        id: 2,
+                        type: 'Media',
+                        link: '#',
+                        description: 'Ağaçlar ve Grafik Algoritmaları',
+                        submittedBy: 2,
+                        likes: 89,
+                        dislikes: 3
+                    },
+                    {
+                        id: 3,
+                        type: 'Article',
+                        link: '#',
+                        description: 'Big O Notation Açıklaması',
+                        submittedBy: 2,
+                        likes: 200,
+                        dislikes: 10
+                    }
+                ]
             },
             {
                 id: 2,
                 universityId: 1,
                 facultyId: 1,
                 departmentId: 2,
-                name: 'Devre Teorisi',
-                code: 'EE201',
+                courseName: 'Devre Teorisi',
+                courseCode: 'EE201',
                 year: 2,
                 type: 'zorunlu',
-                description: 'Elektrik devrelerinin analizi ve tasarımı için temel kavramlar.',
-                status: 'onaylandi'
+                status: 'onaylandi',
+                resources: []
             },
             {
                 id: 3,
                 universityId: 1,
                 facultyId: 1,
                 departmentId: 3,
-                name: 'Termodinamik',
-                code: 'ME101',
+                courseName: 'Termodinamik',
+                courseCode: 'ME101',
                 year: 1,
                 type: 'zorunlu',
-                description: 'Enerji dönüşümleri ve ısı transferi konularını kapsar.',
-                status: 'onaylandi'
+                status: 'onaylandi',
+                resources: []
             },
             {
                 id: 4,
                 universityId: 2,
                 facultyId: 2,
                 departmentId: 6,
-                name: 'Nesne Yönelimli Programlama',
-                code: 'BM102',
+                courseName: 'Nesne Yönelimli Programlama',
+                courseCode: 'BM102',
                 year: 1,
                 type: 'zorunlu',
-                description: 'Java ve C++ dillerinde nesne yönelimli programlama teknikleri.',
-                status: 'onaylandi'
+                status: 'onaylandi',
+                resources: []
             },
             {
                 id: 5,
                 universityId: 2,
                 facultyId: 2,
                 departmentId: 7,
-                name: 'Sinyaller ve Sistemler',
-                code: 'EE301',
+                courseName: 'Sinyaller ve Sistemler',
+                courseCode: 'EE301',
                 year: 3,
                 type: 'zorunlu',
-                description: 'Sinyal işleme ve sistem analizi temelleri.',
-                status: 'onaylandi'
+                status: 'onaylandi',
+                resources: []
             }
         ];
         localStorage.setItem('courses', JSON.stringify(courses));
     }
+
+    // Eski veri yapısını yeni yapıya dönüştür (geriye dönük uyumluluk)
+    migrateCourseData();
 
     // Kullanıcılar için yerel depolama kontrolü
     if (!localStorage.getItem('users')) {
@@ -180,43 +211,50 @@ function initDatabase() {
         localStorage.setItem('reviews', JSON.stringify(reviews));
     }
 
-    // Medya kaynakları için yerel depolama kontrolü
-    if (!localStorage.getItem('media')) {
-        const media = [
-            {
-                id: 1,
-                courseId: 1,
-                channelName: 'Kodlama Egzersizleri',
-                description: 'Veri yapıları Giriş - Bağlı Listeler',
-                link: '#',
-                likes: 150,
-                dislikes: 5
-            },
-            {
-                id: 2,
-                courseId: 1,
-                channelName: 'Algorithm TV',
-                description: 'Ağaçlar ve Grafik Algoritmaları',
-                link: '#',
-                likes: 89,
-                dislikes: 3
-            },
-            {
-                id: 3,
-                courseId: 1,
-                channelName: 'Mühendis Akademi',
-                description: 'Big O Notation Açıklaması',
-                link: '#',
-                likes: 200,
-                dislikes: 10
-            }
-        ];
-        localStorage.setItem('media', JSON.stringify(media));
-    }
-
     // Site puanı için yerel depolama kontrolü
     if (!localStorage.getItem('siteRating')) {
         localStorage.setItem('siteRating', '4.5');
+    }
+}
+
+// Eski kurs verilerini yeni resources yapısına dönüştür
+function migrateCourseData() {
+    let courses = JSON.parse(localStorage.getItem('courses')) || [];
+    let migrated = false;
+
+    courses = courses.map(course => {
+        // Eğer resources alanı yoksa eski yapıdan dönüştür
+        if (!course.resources) {
+            migrated = true;
+            const resources = [];
+
+            // Eski contentType ve sourceLink alanlarından resource oluştur
+            if (course.sourceLink) {
+                const resType = course.contentType === 'medya' ? 'Media' : (course.contentType === 'diger' ? 'Article' : 'Article');
+                resources.push({
+                    id: generateResourceId(),
+                    type: resType,
+                    link: course.sourceLink,
+                    description: course.description || '',
+                    submittedBy: course.addedBy || null,
+                    likes: 0,
+                    dislikes: 0
+                });
+            }
+
+            // name -> courseName, code -> courseCode olarak dönüştür
+            return {
+                ...course,
+                courseName: course.courseName || course.name || '',
+                courseCode: course.courseCode || course.code || '',
+                resources: resources
+            };
+        }
+        return course;
+    });
+
+    if (migrated) {
+        localStorage.setItem('courses', JSON.stringify(courses));
     }
 }
 
@@ -245,10 +283,10 @@ function displayFeaturedUniversities() {
     if (!container) return;
 
     const universities = JSON.parse(localStorage.getItem('universities')) || [];
-    
+
     // İlk 4 üniversiteyi göster
     const featured = universities.slice(0, 4);
-    
+
     container.innerHTML = featured.map(uni => `
         <div class="university-card" onclick="selectUniversity(${uni.id})">
             <div class="university-name">${uni.name}</div>
@@ -259,8 +297,7 @@ function displayFeaturedUniversities() {
 
 // Üniversite seçimi (filtreleme için)
 function selectUniversity(universityId) {
-    localStorage.setItem('selectedUniversity', universityId);
-    window.location.href = 'pages/universiteler.html';
+    window.location.href = 'pages/universiteler.html?university=' + universityId;
 }
 
 // Kullanıcı oturumunu kontrol et
@@ -272,91 +309,155 @@ function checkUserSession() {
     }
 }
 
-// Giriş yap button durumunu güncelle
+// Giriş yap button durumunu güncelle - sadece <a> etiketlerini hedefle
 function updateLoginButton(user) {
-    const loginBtn = document.querySelector('.btn-primary');
+    // Sadece ana sayfadaki giriş linkini güncelle, dashboardlardaki çıkış butonuna dokunma
+    const loginBtn = document.querySelector('.header-right a.btn-primary');
     if (!loginBtn) return;
+
+    // Çıkış butonu olarak kullanılan button'ları değiştirme
+    if (loginBtn.tagName === 'BUTTON') return;
 
     if (user) {
         if (user.role === 'admin') {
-            loginBtn.href = 'pages/admin.html';
+            loginBtn.href = 'admin.html';
             loginBtn.textContent = 'Yönetici Paneli';
         } else {
-            loginBtn.href = 'pages/ogrenci.html';
+            loginBtn.href = 'ogrenci.html';
             loginBtn.textContent = 'Öğrenci Paneli';
         }
     }
 }
 
-// Kullanıcı girişi kontrol et
+// Kullanıcı girişi - döndürme urlsi desteği ile
 function loginUser(email, password) {
     const users = JSON.parse(localStorage.getItem('users')) || [];
-    
+
     const user = users.find(u => u.email === email && u.password === password);
-    
+
     if (user) {
         localStorage.setItem('currentUser', JSON.stringify(user));
         return user;
     }
-    
+
     return null;
 }
 
 // Kullanıcı kaydı oluştur
 function registerUser(name, studentId, email, password) {
     const users = JSON.parse(localStorage.getItem('users')) || [];
-    
+
     // E-posta kontrolü
     if (users.find(u => u.email === email)) {
         return { success: false, message: 'Bu e-posta adresi zaten kayıtlı.' };
     }
-    
+
     // Öğrenci no kontrolü
     if (studentId && users.find(u => u.studentId === studentId)) {
         return { success: false, message: 'Bu öğrenci numarası zaten kayıtlı.' };
     }
-    
+
     const newUser = {
-        id: users.length + 1,
+        id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
         name: name,
         email: email,
         password: password,
         role: 'student',
         studentId: studentId || null
     };
-    
+
     users.push(newUser);
     localStorage.setItem('users', JSON.stringify(users));
-    
+
     localStorage.setItem('currentUser', JSON.stringify(newUser));
-    
+
     return { success: true, user: newUser };
 }
 
-// Çıkış yap
+// GÖREV 1: Çıkış yap - HER ZAMAN giriş sayfasına yönlendir
 function logoutUser() {
     localStorage.removeItem('currentUser');
-    window.location.href = '../index.html';
+    window.location.href = 'giris.html';
 }
 
-// Kurs ekle
+// GÖREV 6 & 8: Kurs ekleme - birleştirme mantığı ile
 function addCourse(courseData) {
     const courses = JSON.parse(localStorage.getItem('courses')) || [];
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    
+
+    // Aynı üniversite/bölüm/sınıf içinde aynı isim veya koda sahip kurs var mı kontrol et
+    const existingCourseIndex = courses.findIndex(c =>
+        c.universityId === courseData.universityId &&
+        c.departmentId === courseData.departmentId &&
+        c.year === courseData.year &&
+        (c.courseName === courseData.name || c.courseCode === courseData.code)
+    );
+
+    if (existingCourseIndex !== -1) {
+        // Mevcut kursa yeni kaynak ekle
+        const existingCourse = courses[existingCourseIndex];
+
+            // Yeni kaynak oluştur
+            const newResource = {
+                id: generateResourceId(),
+                type: courseData.contentType === 'medya' ? 'Media' : 'Article',
+                link: courseData.sourceLink || '',
+                description: courseData.description || '',
+                submittedBy: currentUser ? currentUser.id : null,
+                likes: 0,
+                dislikes: 0
+            };
+
+        // Kaynaklar dizisini başlat (yoksa)
+        if (!existingCourse.resources) {
+            existingCourse.resources = [];
+        }
+
+        existingCourse.resources.push(newResource);
+
+        // Durum beklemede ise onaylıya çevirme, mevcut durumu koru
+        // Eğer mevcut kurs reddedildiyse tekrar bekleme al
+        if (existingCourse.status === 'reddedildi') {
+            existingCourse.status = 'beklemede';
+        }
+
+        courses[existingCourseIndex] = existingCourse;
+        localStorage.setItem('courses', JSON.stringify(courses));
+
+        return { course: existingCourse, merged: true, resource: newResource };
+    }
+
+    // Yeni kurs oluştur - resources dizisi ile
     const newCourse = {
-        id: courses.length + 1,
-        ...courseData,
-        contentType: courseData.contentType || null,
-        sourceLink: courseData.sourceLink || null,
-        addedBy: currentUser ? currentUser.id : null,
-        status: 'beklemede'
+        id: courses.length > 0 ? Math.max(...courses.map(c => c.id)) + 1 : 1,
+        universityId: courseData.universityId,
+        facultyId: courseData.facultyId,
+        departmentId: courseData.departmentId,
+        courseName: courseData.name,
+        courseCode: courseData.code,
+        year: courseData.year,
+        type: courseData.type,
+        status: 'beklemede',
+        resources: []
     };
-    
+
+    // Eğer kaynak bilgisi varsa ilk kaynağı ekle
+    if (courseData.sourceLink || courseData.description) {
+        newCourse.resources.push({
+            id: generateResourceId(),
+            type: courseData.contentType === 'medya' ? 'Media' : 'Article',
+            link: courseData.sourceLink || '',
+            description: courseData.description || '',
+            submittedBy: currentUser ? currentUser.id : null,
+            likes: 0,
+            dislikes: 0
+        });
+    }
+
     courses.push(newCourse);
     localStorage.setItem('courses', JSON.stringify(courses));
-    
-    return newCourse;
+
+    return { course: newCourse, merged: false };
 }
 
 // Onay bekleyen kursları getir
@@ -374,41 +475,83 @@ function getApprovedCourses() {
 // Kurs durumunu güncelle
 function updateCourseStatus(courseId, status) {
     const courses = JSON.parse(localStorage.getItem('courses')) || [];
-    
+
     const courseIndex = courses.findIndex(c => c.id === courseId);
     if (courseIndex !== -1) {
         courses[courseIndex].status = status;
         localStorage.setItem('courses', JSON.stringify(courses));
         return true;
     }
-    
+
     return false;
+}
+
+// Benzersiz kaynak ID oluştur
+function generateResourceId() {
+    return Date.now() + Math.floor(Math.random() * 1000);
+}
+
+// Kurs bilgilerini güncelle (admin düzenleme için)
+function updateCourse(courseId, updatedData) {
+    const courses = JSON.parse(localStorage.getItem('courses')) || [];
+
+    const courseIndex = courses.findIndex(c => c.id === courseId);
+    if (courseIndex !== -1) {
+        courses[courseIndex] = { ...courses[courseIndex], ...updatedData };
+        localStorage.setItem('courses', JSON.stringify(courses));
+        return courses[courseIndex];
+    }
+
+    return null;
+}
+
+// Kaynağı güncelle
+function updateResource(courseId, resourceId, updatedData) {
+    const courses = JSON.parse(localStorage.getItem('courses')) || [];
+
+    const courseIndex = courses.findIndex(c => c.id === courseId);
+    if (courseIndex !== -1) {
+        const resourceIndex = courses[courseIndex].resources.findIndex(r => r.id === resourceId);
+        if (resourceIndex !== -1) {
+            courses[courseIndex].resources[resourceIndex] = {
+                ...courses[courseIndex].resources[resourceIndex],
+                ...updatedData
+            };
+            localStorage.setItem('courses', JSON.stringify(courses));
+            return courses[courseIndex].resources[resourceIndex];
+        }
+    }
+
+    return null;
 }
 
 // Kullanıcının kurslarını getir
 function getUserCourses() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     if (!currentUser) return [];
-    
+
     const courses = JSON.parse(localStorage.getItem('courses')) || [];
-    return courses.filter(c => c.addedBy === currentUser.id);
+    // Kullanıcının eklediği kaynakları içeren kursları getir
+    return courses.filter(c =>
+        c.resources && c.resources.some(r => r.submittedBy === currentUser.id)
+    );
 }
 
 // Yorum ekle
 function addReview(name, rating, comment) {
     const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
-    
+
     const newReview = {
-        id: reviews.length + 1,
+        id: reviews.length > 0 ? Math.max(...reviews.map(r => r.id)) + 1 : 1,
         userName: name,
         date: new Date().toISOString().split('T')[0],
         rating: rating,
         comment: comment
     };
-    
+
     reviews.unshift(newReview);
     localStorage.setItem('reviews', JSON.stringify(reviews));
-    
+
     return newReview;
 }
 
@@ -417,28 +560,106 @@ function getReviews() {
     return JSON.parse(localStorage.getItem('reviews')) || [];
 }
 
-// Beğeni güncelle
-function updateMediaLike(mediaId, isLike) {
-    const mediaItems = JSON.parse(localStorage.getItem('media')) || [];
-    
-    const mediaIndex = mediaItems.findIndex(m => m.id === mediaId);
-    if (mediaIndex !== -1) {
-        if (isLike) {
-            mediaItems[mediaIndex].likes += 1;
-        } else {
-            mediaItems[mediaIndex].dislikes += 1;
+// Kaynak beğeni güncelle - her kullanıcı sadece bir kez oy verebilir
+function updateResourceLike(courseId, resourceId, isLike) {
+    const courses = JSON.parse(localStorage.getItem('courses')) || [];
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+    const courseIndex = courses.findIndex(c => c.id === parseInt(courseId));
+    if (courseIndex !== -1) {
+        const resourceIdNum = typeof resourceId === 'string' ? parseFloat(resourceId) : resourceId;
+        const resourceIndex = courses[courseIndex].resources.findIndex(r => r.id === resourceIdNum);
+        if (resourceIndex !== -1) {
+            const resource = courses[courseIndex].resources[resourceIndex];
+
+            // userVotes dizisini başlat (yoksa)
+            if (!resource.userVotes) {
+                resource.userVotes = [];
+            }
+
+            // Giriş yapmamış kullanıcılar da oy verebilsin (localStorage ile)
+            let voterId;
+            if (currentUser) {
+                voterId = 'user_' + currentUser.id;
+            } else {
+                // Misafir kullanıcı için tarayıcı bazlı ID
+                voterId = localStorage.getItem('guestId');
+                if (!voterId) {
+                    voterId = 'guest_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('guestId', voterId);
+                }
+            }
+
+            // Kullanıcı daha önce oy vermiş mi kontrol et
+            const existingVote = resource.userVotes.find(v => v.userId === voterId);
+
+            if (existingVote) {
+                // Aynı tür oya tekrar basarsa oyu kaldır
+                if (existingVote.type === (isLike ? 'like' : 'dislike')) {
+                    if (isLike) {
+                        resource.likes = Math.max(0, resource.likes - 1);
+                    } else {
+                        resource.dislikes = Math.max(0, resource.dislikes - 1);
+                    }
+                    resource.userVotes = resource.userVotes.filter(v => v.userId !== voterId);
+                } else {
+                    // Farklı tür oya basarsa öncekini kaldır, yenisini ekle
+                    if (existingVote.type === 'like') {
+                        resource.likes = Math.max(0, resource.likes - 1);
+                    } else {
+                        resource.dislikes = Math.max(0, resource.dislikes - 1);
+                    }
+                    existingVote.type = isLike ? 'like' : 'dislike';
+                    if (isLike) {
+                        resource.likes += 1;
+                    } else {
+                        resource.dislikes += 1;
+                    }
+                }
+            } else {
+                // İlk kez oy veriyor
+                resource.userVotes.push({ userId: voterId, type: isLike ? 'like' : 'dislike' });
+                if (isLike) {
+                    resource.likes += 1;
+                } else {
+                    resource.dislikes += 1;
+                }
+            }
+
+            localStorage.setItem('courses', JSON.stringify(courses));
+            return resource;
         }
-        
-        localStorage.setItem('media', JSON.stringify(mediaItems));
-        return mediaItems[mediaIndex];
     }
-    
+
     return null;
 }
 
-// Medya öğelerini sırala (beğeni sayısına göre)
-function sortMediaByLikes(mediaItems) {
-    return [...mediaItems].sort((a, b) => b.likes - a.likes);
+// Kullanıcının oyu var mı kontrol et
+function getUserVote(courseId, resourceId) {
+    const course = getCourseDetails(courseId);
+    if (!course || !course.resources) return null;
+
+    const resourceIdNum = typeof resourceId === 'string' ? parseFloat(resourceId) : resourceId;
+    const resource = course.resources.find(r => r.id === resourceIdNum);
+    if (!resource || !resource.userVotes) return null;
+
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    let voterId;
+    if (currentUser) {
+        voterId = 'user_' + currentUser.id;
+    } else {
+        voterId = localStorage.getItem('guestId');
+    }
+
+    if (!voterId) return null;
+
+    const vote = resource.userVotes.find(v => v.userId === voterId);
+    return vote ? vote.type : null;
+}
+
+// Kaynakları beğeni sayısına göre sırala
+function sortResourcesByLikes(resources) {
+    return [...resources].sort((a, b) => b.likes - a.likes);
 }
 
 // Kurs detaylarını getir
@@ -447,20 +668,34 @@ function getCourseDetails(courseId) {
     return courses.find(c => c.id === parseInt(courseId));
 }
 
-// Medya öğelerini getir
-function getMediaByCourse(courseId) {
-    const mediaItems = JSON.parse(localStorage.getItem('media')) || [];
-    return mediaItems.filter(m => m.courseId === parseInt(courseId));
+// GÖREV 7: Kursa ait medya kaynaklarını getir
+function getMediaResources(courseId) {
+    const course = getCourseDetails(courseId);
+    if (!course || !course.resources) return [];
+
+    return sortResourcesByLikes(
+        course.resources.filter(r => r.type === 'Media')
+    );
+}
+
+// GÖREV 7: Kursa ait makale/diğer kaynakları getir
+function getArticleResources(courseId) {
+    const course = getCourseDetails(courseId);
+    if (!course || !course.resources) return [];
+
+    return sortResourcesByLikes(
+        course.resources.filter(r => r.type === 'Article')
+    );
 }
 
 // Filtreleme fonksiyonları
 function filterCourses(filters) {
     let courses = getApprovedCourses();
-    
+
     if (filters.universityId) {
         courses = courses.filter(c => c.universityId === filters.universityId);
     }
-    
+
     if (filters.facultyId) {
         courses = courses.filter(c => c.facultyId === filters.facultyId);
     }
@@ -468,23 +703,25 @@ function filterCourses(filters) {
     if (filters.departmentId) {
         courses = courses.filter(c => c.departmentId === filters.departmentId);
     }
-    
+
     if (filters.year) {
         courses = courses.filter(c => c.year === filters.year);
     }
-    
+
     if (filters.type) {
         courses = courses.filter(c => c.type === filters.type);
     }
-    
+
     if (filters.search) {
         const searchLower = filters.search.toLowerCase();
-        courses = courses.filter(c => 
-            c.name.toLowerCase().includes(searchLower) ||
-            c.code.toLowerCase().includes(searchLower)
+        courses = courses.filter(c =>
+            (c.courseName && c.courseName.toLowerCase().includes(searchLower)) ||
+            (c.courseCode && c.courseCode.toLowerCase().includes(searchLower)) ||
+            (c.name && c.name.toLowerCase().includes(searchLower)) ||
+            (c.code && c.code.toLowerCase().includes(searchLower))
         );
     }
-    
+
     return courses;
 }
 
@@ -497,14 +734,14 @@ function getElement(id) {
 function getFormData(formId) {
     const form = document.getElementById(formId);
     if (!form) return {};
-    
+
     const formData = new FormData(form);
     const data = {};
-    
+
     for (let [key, value] of formData.entries()) {
         data[key] = value;
     }
-    
+
     return data;
 }
 
@@ -521,11 +758,11 @@ function showAlert(message, type = 'success') {
     const alertDiv = document.createElement('div');
     alertDiv.className = `alert alert-${type}`;
     alertDiv.textContent = message;
-    
-    const container = document.querySelector('.main-content');
+
+    const container = document.querySelector('.main-content') || document.querySelector('.dashboard-content');
     if (container) {
         container.insertBefore(alertDiv, container.firstChild);
-        
+
         // 3 saniye sonra kaldır
         setTimeout(() => {
             alertDiv.remove();
@@ -546,7 +783,7 @@ function createStars(rating, interactive = false) {
     return stars;
 }
 
-// tarih formatla
+// Tarih formatla
 function formatDate(dateString) {
     const date = new Date(dateString);
     return date.toLocaleDateString('tr-TR');
@@ -565,10 +802,10 @@ function handleSearch(searchValue) {
 function handleUniversityChange(universityId) {
     const faculties = JSON.parse(localStorage.getItem('faculties')) || [];
     const departments = JSON.parse(localStorage.getItem('departments')) || [];
-    
+
     const facultySelect = document.getElementById('filterFaculty') || document.getElementById('faculty');
     const departmentSelect = document.getElementById('filterDepartment') || document.getElementById('department');
-    
+
     if (facultySelect) {
         facultySelect.innerHTML = '<option value="">Fakülte seçin</option>';
         if (universityId) {
@@ -581,35 +818,13 @@ function handleUniversityChange(universityId) {
             });
         }
     }
-    
+
     if (departmentSelect) {
         departmentSelect.innerHTML = '<option value="">Bölüm seçin</option>';
     }
 }
 
-// Kurs gönderme fonksiyonu - contentType ve sourceLink dahil
+// GÖREV 8: Kurs gönderme fonksiyonu - resources yapısı ile
 function submitCourse(courseData) {
-    const courses = JSON.parse(localStorage.getItem('courses')) || [];
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    
-    const newCourse = {
-        id: courses.length + 1,
-        universityId: courseData.universityId,
-        facultyId: courseData.facultyId,
-        departmentId: courseData.departmentId,
-        name: courseData.name,
-        code: courseData.code,
-        year: courseData.year,
-        type: courseData.type,
-        description: courseData.description || '',
-        contentType: courseData.contentType || null,
-        sourceLink: courseData.sourceLink || null,
-        addedBy: currentUser ? currentUser.id : null,
-        status: 'beklemede'
-    };
-    
-    courses.push(newCourse);
-    localStorage.setItem('courses', JSON.stringify(courses));
-    
-    return newCourse;
+    return addCourse(courseData);
 }

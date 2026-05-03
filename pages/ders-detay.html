@@ -67,11 +67,11 @@
                     <button class="sub-tab-btn" onclick="showSubTab('rating')" data-tr="Genel Değerlendirme" data-en="General Rating">Genel Değerlendirme</button>
                 </div>
 
-                <div id="subTabArticles" class="tab-content active">
-                    <div class="alert alert-warning">Makale bulunmuyor.</div>
+                <div id="subTabArticles" class="sub-tab-content active">
+                    <div class="media-list" id="articlesList"></div>
                 </div>
 
-                <div id="subTabRating" class="tab-content">
+                <div id="subTabRating" class="sub-tab-content">
                     <div class="rating-display">
                         <div class="rating-value" id="ratingValue">0</div>
                         <p data-tr="Üzerinden" data-en="out of">5 üzerinden</p>
@@ -114,6 +114,16 @@
 
     <script src="../js/main.js"></script>
     <script src="../js/language.js"></script>
+    <script src="../js/theme.js"></script>
+    <script>
+        // Giriş butonuna returnUrl ekle
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginBtn = document.querySelector('.header-right .btn-primary');
+            if (loginBtn && loginBtn.getAttribute('href') === 'giris.html') {
+                loginBtn.href = 'giris.html?returnUrl=' + encodeURIComponent(window.location.href);
+            }
+        });
+    </script>
     <script>
         let currentCourseId = null;
 
@@ -142,52 +152,111 @@
             const uni = universities.find(u => u.id === course.universityId);
             const dept = departments.find(d => d.id === course.departmentId);
 
-            document.getElementById('courseTitle').textContent = course.name + ' (' + course.code + ')';
+            document.getElementById('courseTitle').textContent = (course.courseName || course.name) + ' (' + (course.courseCode || course.code) + ')';
             document.getElementById('courseMeta').innerHTML = `
                 ${uni ? uni.name : ''} | ${dept ? dept.name : ''}<br>
                 ${course.year}. Sınıf | ${course.type === 'zorunlu' ? 'Zorunlu' : 'Seçmeli'}
             `;
-            document.getElementById('courseDescription').textContent = course.description || 'Ders açıklaması bulunmuyor.';
+
+            // GÖREV 7: Açıklama kısmında tüm kaynakları listele
+            let descHtml = 'Ders açıklaması bulunmuyor.';
+            if (course.resources && course.resources.length > 0) {
+                descHtml = '<h3 style="margin-bottom: 1rem;">Mevcut Kaynaklar (' + course.resources.length + ')</h3>';
+                descHtml += course.resources.map(r => `
+                    <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem;">
+                        <strong>${r.type === 'Media' ? '🎬 Medya' : '📄 Makale'}:</strong> ${r.description || 'Açıklama yok'}<br>
+                        ${r.link ? '<a href="' + r.link + '" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block; font-size: 0.85rem; padding: 0.25rem 0.75rem;">Derse Git</a>' : ''}
+                    </div>
+                `).join('');
+            }
+            document.getElementById('courseDescription').innerHTML = descHtml;
 
             loadMedia();
+            loadArticles();
             loadRating();
         }
 
+        // GÖREV 7: Sadece Media türündeki kaynakları göster
         function loadMedia() {
-            const course = getCourseDetails(currentCourseId);
+            const resources = getMediaResources(currentCourseId);
             const container = document.getElementById('mediaList');
 
-           if (course && course.contentType === 'medya' && course.sourceLink) {
-                container.innerHTML = `
-                    <div class="media-item">
-                        <div class="media-header">
-                            <span class="media-channel">${course.name} (${course.code})</span>
-                            <div class="media-actions">
-                                <span class="media-meta">${course.year}. Sınıf</span>
-                            </div>
-                    </div>
-                    <p>${course.description || 'Açıklama yok.'}</p>
-                        <a href="${course.sourceLink}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
-                            Derse Git
-                        </a>
-                        </div>
-                    `;
-            } else {
+            if (resources.length === 0) {
                 container.innerHTML = '<div class="alert alert-warning">Medya kaynağı bulunmuyor.</div>';
+                return;
             }
+
+            container.innerHTML = resources.map(r => {
+                const userVote = getUserVote(currentCourseId, r.id);
+                const likedClass = userVote === 'like' ? 'liked' : '';
+                const dislikedClass = userVote === 'dislike' ? 'disliked' : '';
+
+                return `
+                <div class="media-item">
+                    <div class="media-header">
+                        <span class="media-channel">🎬 Video Kaynak</span>
+                        <div class="media-actions">
+                            <span class="media-meta">👍 ${r.likes} 👎 ${r.dislikes}</span>
+                        </div>
+                    </div>
+                    <p>${r.description || 'Açıklama yok.'}</p>
+                    ${r.link ? `<a href="${r.link}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">Derse Git</a>` : ''}
+                    <div class="media-actions" style="margin-top: 0.75rem;">
+                        <button class="btn-like ${likedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, true)">👍 Beğen (${r.likes})</button>
+                        <button class="btn-like btn-dislike ${dislikedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, false)">👎 Beğenme (${r.dislikes})</button>
+                    </div>
+                </div>
+            `;
+            }).join('');
         }
 
-        function handleLike(mediaId, isLike) {
-            const updatedMedia = updateMediaLike(mediaId, isLike);
+        // GÖREV 7: Sadece Article türündeki kaynakları göster
+        function loadArticles() {
+            const resources = getArticleResources(currentCourseId);
+            const container = document.getElementById('articlesList');
 
-            if (updatedMedia) {
+            if (resources.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning">Makale bulunmuyor.</div>';
+                return;
+            }
+
+            container.innerHTML = resources.map(r => {
+                const userVote = getUserVote(currentCourseId, r.id);
+                const likedClass = userVote === 'like' ? 'liked' : '';
+                const dislikedClass = userVote === 'dislike' ? 'disliked' : '';
+
+                return `
+                <div class="media-item">
+                    <div class="media-header">
+                        <span class="media-channel">📄 Makale</span>
+                        <div class="media-actions">
+                            <span class="media-meta">👍 ${r.likes} 👎 ${r.dislikes}</span>
+                        </div>
+                    </div>
+                    <p>${r.description || 'Açıklama yok.'}</p>
+                    ${r.link ? `<a href="${r.link}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">Kaynağa Git</a>` : ''}
+                    <div class="media-actions" style="margin-top: 0.75rem;">
+                        <button class="btn-like ${likedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, true)">👍 Beğen (${r.likes})</button>
+                        <button class="btn-like btn-dislike ${dislikedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, false)">👎 Beğenme (${r.dislikes})</button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // GÖREV 7: Kaynak beğeni işleme
+        function handleResourceLike(courseId, resourceId, isLike) {
+            const updatedResource = updateResourceLike(courseId, resourceId, isLike);
+
+            if (updatedResource) {
                 loadMedia();
+                loadArticles();
             }
         }
 
         function loadRating() {
             const reviews = getReviews();
-            
+
             if (reviews.length === 0) {
                 document.getElementById('ratingValue').textContent = '0';
                 document.getElementById('ratingStars').textContent = '☆☆☆☆☆';
@@ -204,7 +273,7 @@
 
         function showTab(tabName) {
             document.querySelectorAll('.course-details-tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.course-details > .tab-content').forEach(tab => tab.classList.remove('active'));
 
             event.target.classList.add('active');
             document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
@@ -212,44 +281,11 @@
 
         function showSubTab(tabName) {
             document.querySelectorAll('.sub-tabs .sub-tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('#tabOthers .tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.sub-tab-content').forEach(tab => tab.classList.remove('active'));
 
             event.target.classList.add('active');
-
-            if (tabName === 'articles') {
-                loadArticles();
-
-                document.getElementById('subTabArticles').classList.add('active');
-            } else {
-                document.getElementById('subTabRating').classList.add('active');
-            }
+            document.getElementById('subTab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
         }
-        function loadArticles() {
-            const course = getCourseDetails(currentCourseId);
-
-  const container =
-    document.getElementById('subTabArticles');
-
-  if (course && course.contentType === 'diger' && course.sourceLink) {
-                container.innerHTML = `
-                    <div class="media-item">
-                        <div class="media-header">
-                            <span class="media-channel">${course.name} (${course.code})</span>
-                            <div class="media-actions">
-                                <span class="media-meta">${course.year}. Sınıf</span>
-            </div>
-        </div>
-        <p>${course.description || 'Açıklama yok.'}</p>
-                        <a href="${course.sourceLink}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">
-                            Kaynağa Git
-                        </a>
-                        </div>                        
-         `;
-            } else {
-                container.innerHTML = '<div class="alert alert-warning">Makale bulunmuyor.</div>';
-            }
-}
     </script>
-    <script src="../js/theme.js"></script>
 </body>
 </html>
