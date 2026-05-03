@@ -123,6 +123,7 @@
                 loginBtn.href = 'giris.html?returnUrl=' + encodeURIComponent(window.location.href);
             }
         });
+    </script>
     <script>
         let currentCourseId = null;
 
@@ -185,10 +186,15 @@
                 return;
             }
 
-            container.innerHTML = resources.map(r => `
+            container.innerHTML = resources.map(r => {
+                const userVote = getUserVote(currentCourseId, r.id);
+                const likedClass = userVote === 'like' ? 'liked' : '';
+                const dislikedClass = userVote === 'dislike' ? 'disliked' : '';
+
+                return `
                 <div class="media-item">
                     <div class="media-header">
-                        <span class="media-channel">${r.type === 'Media' ? '🎬 Video Kaynak' : ''}</span>
+                        <span class="media-channel">🎬 Video Kaynak</span>
                         <div class="media-actions">
                             <span class="media-meta">👍 ${r.likes} 👎 ${r.dislikes}</span>
                         </div>
@@ -196,11 +202,12 @@
                     <p>${r.description || 'Açıklama yok.'}</p>
                     ${r.link ? `<a href="${r.link}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">Derse Git</a>` : ''}
                     <div class="media-actions" style="margin-top: 0.75rem;">
-                        <button class="btn-like" onclick="handleResourceLike(${currentCourseId}, '${r.id}', true)">👍 Beğen (${r.likes})</button>
-                        <button class="btn-dislike btn-like" onclick="handleResourceLike(${currentCourseId}, '${r.id}', false)">👎 Beğenme (${r.dislikes})</button>
+                        <button class="btn-like ${likedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, true)">👍 Beğen (${r.likes})</button>
+                        <button class="btn-like btn-dislike ${dislikedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, false)">👎 Beğenme (${r.dislikes})</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // GÖREV 7: Sadece Article türündeki kaynakları göster
@@ -213,7 +220,12 @@
                 return;
             }
 
-            container.innerHTML = resources.map(r => `
+            container.innerHTML = resources.map(r => {
+                const userVote = getUserVote(currentCourseId, r.id);
+                const likedClass = userVote === 'like' ? 'liked' : '';
+                const dislikedClass = userVote === 'dislike' ? 'disliked' : '';
+
+                return `
                 <div class="media-item">
                     <div class="media-header">
                         <span class="media-channel">📄 Makale</span>
@@ -224,11 +236,12 @@
                     <p>${r.description || 'Açıklama yok.'}</p>
                     ${r.link ? `<a href="${r.link}" target="_blank" class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">Kaynağa Git</a>` : ''}
                     <div class="media-actions" style="margin-top: 0.75rem;">
-                        <button class="btn-like" onclick="handleResourceLike(${currentCourseId}, '${r.id}', true)">👍 Beğen (${r.likes})</button>
-                        <button class="btn-dislike btn-like" onclick="handleResourceLike(${currentCourseId}, '${r.id}', false)">👎 Beğenme (${r.dislikes})</button>
+                        <button class="btn-like ${likedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, true)">👍 Beğen (${r.likes})</button>
+                        <button class="btn-like btn-dislike ${dislikedClass}" onclick="handleResourceLike(${currentCourseId}, ${r.id}, false)">👎 Beğenme (${r.dislikes})</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // GÖREV 7: Kaynak beğeni işleme

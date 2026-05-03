@@ -15,10 +15,10 @@
                     <span class="logo-text">Mühendislik Platformu</span>
                 </a>
                 <nav class="navbar">
-                    <a href="../index.html" class="nav-link">Ana Sayfa</a>
-                    <a href="universiteler.html" class="nav-link">Üniversiteleri Keşfet</a>
-                    <a href="yorumlar.html" class="nav-link">Kullanıcı Yorumları</a>
-                    <a href="iletisim.html" class="nav-link">Bize Ulaşın</a>
+                    <a href="../index.html" class="nav-link" data-tr="Ana Sayfa" data-en="Home">Ana Sayfa</a>
+                    <a href="universiteler.html" class="nav-link" data-tr="Üniversiteleri Keşfet" data-en="Explore Universities">Üniversiteleri Keşfet</a>
+                    <a href="yorumlar.html" class="nav-link" data-tr="Kullanıcı Yorumları" data-en="User Reviews">Kullanıcı Yorumları</a>
+                    <a href="iletisim.html" class="nav-link" data-tr="Bize Ulaşın" data-en="Contact Us">Bize Ulaşın</a>
                 </nav>
             </div>
             <div class="header-right">
@@ -326,15 +326,18 @@
                     statusClass = 'status-onaylandi';
                     statusText = 'Onaylandı';
                     // GÖREV 5: Onaylandıysa sadece detay görüntüle
-                    actionButtons = `<button class="btn-view-details" onclick="openStudentCourseModal(${course.id}, 'view')">Detayları Görüntüle</button>`;
+                    actionButtons = `<button class="btn-view-details" onclick="openStudentCourseModal(${course.id}, 'view')">Detayları Görüntüle</button>
+                                     <a href="ders-detay.html?id=${course.id}" class="btn-go-course">Kursu Görüntüle</a>`;
                 } else if (course.status === 'reddedildi') {
                     statusClass = 'status-reddedildi';
                     statusText = 'Reddedildi';
                     // GÖREV 5: Reddedildiyse düzenleme imkanı
-                    actionButtons = `<button class="btn-edit" onclick="openStudentCourseModal(${course.id}, 'edit')">Düzenle</button>`;
+                    actionButtons = `<a href="ders-detay.html?id=${course.id}" class="btn-go-course">Kursu Görüntüle</a>
+                                     <button class="btn-edit" onclick="openStudentCourseModal(${course.id}, 'edit')">Düzenle</button>`;
                 } else {
                     // GÖREV 5: Beklemedeyse düzenleme imkanı
-                    actionButtons = `<button class="btn-edit" onclick="openStudentCourseModal(${course.id}, 'edit')">Düzenle</button>`;
+                    actionButtons = `<a href="ders-detay.html?id=${course.id}" class="btn-go-course">Kursu Görüntüle</a>
+                                     <button class="btn-edit" onclick="openStudentCourseModal(${course.id}, 'edit')">Düzenle</button>`;
                 }
 
                 return `
@@ -400,7 +403,7 @@
                     <div class="resource-item" style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span class="resource-type-badge ${r.type === 'Media' ? 'badge-media' : 'badge-article'}">${r.type === 'Media' ? 'Medya' : 'Makale'}</span>
-                            <span style="font-size: 0.85rem; color: var(--gray);">${r.link || 'Link yok'}</span>
+                            ${r.link ? `<a href="${r.link}" target="_blank" style="font-size: 0.85rem;">Link'e Git</a>` : '<span style="font-size: 0.85rem; color: var(--gray);">Link yok</span>'}
                         </div>
                         <p style="margin-top: 0.5rem; font-size: 0.9rem;">${r.description || 'Açıklama yok'}</p>
                     </div>

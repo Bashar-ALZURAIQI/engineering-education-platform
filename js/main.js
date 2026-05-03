@@ -232,7 +232,7 @@ function migrateCourseData() {
             if (course.sourceLink) {
                 const resType = course.contentType === 'medya' ? 'Media' : (course.contentType === 'diger' ? 'Article' : 'Article');
                 resources.push({
-                    id: Date.now() + Math.random(),
+                    id: generateResourceId(),
                     type: resType,
                     link: course.sourceLink,
                     description: course.description || '',
@@ -398,16 +398,16 @@ function addCourse(courseData) {
         // Mevcut kursa yeni kaynak ekle
         const existingCourse = courses[existingCourseIndex];
 
-        // Yeni kaynak oluştur
-        const newResource = {
-            id: Date.now() + Math.random(),
-            type: courseData.contentType === 'medya' ? 'Media' : 'Article',
-            link: courseData.sourceLink || '',
-            description: courseData.description || '',
-            submittedBy: currentUser ? currentUser.id : null,
-            likes: 0,
-            dislikes: 0
-        };
+            // Yeni kaynak oluştur
+            const newResource = {
+                id: generateResourceId(),
+                type: courseData.contentType === 'medya' ? 'Media' : 'Article',
+                link: courseData.sourceLink || '',
+                description: courseData.description || '',
+                submittedBy: currentUser ? currentUser.id : null,
+                likes: 0,
+                dislikes: 0
+            };
 
         // Kaynaklar dizisini başlat (yoksa)
         if (!existingCourse.resources) {
@@ -445,7 +445,7 @@ function addCourse(courseData) {
     // Eğer kaynak bilgisi varsa ilk kaynağı ekle
     if (courseData.sourceLink || courseData.description) {
         newCourse.resources.push({
-            id: Date.now() + Math.random(),
+            id: generateResourceId(),
             type: courseData.contentType === 'medya' ? 'Media' : 'Article',
             link: courseData.sourceLink || '',
             description: courseData.description || '',
@@ -485,6 +485,11 @@ function updateCourseStatus(courseId, status) {
     }
 
     return false;
+}
+
+// Benzersiz kaynak ID oluştur
+function generateResourceId() {
+    return Date.now() + Math.floor(Math.random() * 1000);
 }
 
 // Kurs bilgilerini güncelle (admin düzenleme için)
@@ -556,26 +561,82 @@ function getReviews() {
     return JSON.parse(localStorage.getItem('reviews')) || [];
 }
 
-// Kaynak beğeni güncelle
+// Kaynak beğeni güncelle - her kullanıcı sadece bir kez oy verebilir
 function updateResourceLike(courseId, resourceId, isLike) {
     const courses = JSON.parse(localStorage.getItem('courses')) || [];
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
 
     const courseIndex = courses.findIndex(c => c.id === parseInt(courseId));
     if (courseIndex !== -1) {
-        const resourceIndex = courses[courseIndex].resources.findIndex(r => r.id === resourceId);
+        const resourceIdNum = typeof resourceId === 'string' ? parseFloat(resourceId) : resourceId;
+        const resourceIndex = courses[courseIndex].resources.findIndex(r => r.id === resourceIdNum);
         if (resourceIndex !== -1) {
-            if (isLike) {
-                courses[courseIndex].resources[resourceIndex].likes += 1;
+            const resource = courses[courseIndex].resources[resourceIndex];
+
+            // userVotes dizisini başlat (yoksa)
+            if (!resource.userVotes) {
+                resource.userVotes = [];
+            }
+
+            const userId = currentUser ? currentUser.id : null;
+            if (!userId) return null;
+
+            // Kullanıcı daha önce oy vermiş mi kontrol et
+            const existingVote = resource.userVotes.find(v => v.userId === userId);
+
+            if (existingVote) {
+                // Aynı tür oya tekrar basarsa oyu kaldır
+                if (existingVote.type === (isLike ? 'like' : 'dislike')) {
+                    if (isLike) {
+                        resource.likes = Math.max(0, resource.likes - 1);
+                    } else {
+                        resource.dislikes = Math.max(0, resource.dislikes - 1);
+                    }
+                    resource.userVotes = resource.userVotes.filter(v => v.userId !== userId);
+                } else {
+                    // Farklı tür oya basarsa öncekini kaldır, yenisini ekle
+                    if (existingVote.type === 'like') {
+                        resource.likes = Math.max(0, resource.likes - 1);
+                    } else {
+                        resource.dislikes = Math.max(0, resource.dislikes - 1);
+                    }
+                    existingVote.type = isLike ? 'like' : 'dislike';
+                    if (isLike) {
+                        resource.likes += 1;
+                    } else {
+                        resource.dislikes += 1;
+                    }
+                }
             } else {
-                courses[courseIndex].resources[resourceIndex].dislikes += 1;
+                // İlk kez oy veriyor
+                resource.userVotes.push({ userId: userId, type: isLike ? 'like' : 'dislike' });
+                if (isLike) {
+                    resource.likes += 1;
+                } else {
+                    resource.dislikes += 1;
+                }
             }
 
             localStorage.setItem('courses', JSON.stringify(courses));
-            return courses[courseIndex].resources[resourceIndex];
+            return resource;
         }
     }
 
     return null;
+}
+
+// Kullanıcının oyu var mı kontrol et
+function getUserVote(courseId, resourceId) {
+    const course = getCourseDetails(courseId);
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!course || !course.resources || !currentUser) return null;
+
+    const resourceIdNum = typeof resourceId === 'string' ? parseFloat(resourceId) : resourceId;
+    const resource = course.resources.find(r => r.id === resourceIdNum);
+    if (!resource || !resource.userVotes) return null;
+
+    const vote = resource.userVotes.find(v => v.userId === currentUser.id);
+    return vote ? vote.type : null;
 }
 
 // Kaynakları beğeni sayısına göre sırala
