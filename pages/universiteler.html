@@ -142,13 +142,17 @@
     <script src="../js/language.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Giriş kontrolü - returnUrl ile
+            populateFilters();
+
             const urlParams = new URLSearchParams(window.location.search);
-            const courseId = urlParams.get('id');
-            if (!courseId) {
-                populateFilters();
-                applyFilters();
+            const universityFromUrl = urlParams.get('university');
+
+            if (universityFromUrl) {
+                document.getElementById('filterUniversity').value = universityFromUrl;
+                handleUniversityChange(universityFromUrl);
             }
+
+            applyFilters();
 
             document.getElementById('searchInput').addEventListener('keyup', function(e) {
                 if (e.key === 'Enter') {

@@ -297,8 +297,7 @@ function displayFeaturedUniversities() {
 
 // Üniversite seçimi (filtreleme için)
 function selectUniversity(universityId) {
-    localStorage.setItem('selectedUniversity', universityId);
-    window.location.href = 'pages/universiteler.html';
+    window.location.href = 'pages/universiteler.html?university=' + universityId;
 }
 
 // Kullanıcı oturumunu kontrol et
@@ -578,11 +577,21 @@ function updateResourceLike(courseId, resourceId, isLike) {
                 resource.userVotes = [];
             }
 
-            const userId = currentUser ? currentUser.id : null;
-            if (!userId) return null;
+            // Giriş yapmamış kullanıcılar da oy verebilsin (localStorage ile)
+            let voterId;
+            if (currentUser) {
+                voterId = 'user_' + currentUser.id;
+            } else {
+                // Misafir kullanıcı için tarayıcı bazlı ID
+                voterId = localStorage.getItem('guestId');
+                if (!voterId) {
+                    voterId = 'guest_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('guestId', voterId);
+                }
+            }
 
             // Kullanıcı daha önce oy vermiş mi kontrol et
-            const existingVote = resource.userVotes.find(v => v.userId === userId);
+            const existingVote = resource.userVotes.find(v => v.userId === voterId);
 
             if (existingVote) {
                 // Aynı tür oya tekrar basarsa oyu kaldır
@@ -592,7 +601,7 @@ function updateResourceLike(courseId, resourceId, isLike) {
                     } else {
                         resource.dislikes = Math.max(0, resource.dislikes - 1);
                     }
-                    resource.userVotes = resource.userVotes.filter(v => v.userId !== userId);
+                    resource.userVotes = resource.userVotes.filter(v => v.userId !== voterId);
                 } else {
                     // Farklı tür oya basarsa öncekini kaldır, yenisini ekle
                     if (existingVote.type === 'like') {
@@ -609,7 +618,7 @@ function updateResourceLike(courseId, resourceId, isLike) {
                 }
             } else {
                 // İlk kez oy veriyor
-                resource.userVotes.push({ userId: userId, type: isLike ? 'like' : 'dislike' });
+                resource.userVotes.push({ userId: voterId, type: isLike ? 'like' : 'dislike' });
                 if (isLike) {
                     resource.likes += 1;
                 } else {
@@ -628,14 +637,23 @@ function updateResourceLike(courseId, resourceId, isLike) {
 // Kullanıcının oyu var mı kontrol et
 function getUserVote(courseId, resourceId) {
     const course = getCourseDetails(courseId);
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!course || !course.resources || !currentUser) return null;
+    if (!course || !course.resources) return null;
 
     const resourceIdNum = typeof resourceId === 'string' ? parseFloat(resourceId) : resourceId;
     const resource = course.resources.find(r => r.id === resourceIdNum);
     if (!resource || !resource.userVotes) return null;
 
-    const vote = resource.userVotes.find(v => v.userId === currentUser.id);
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    let voterId;
+    if (currentUser) {
+        voterId = 'user_' + currentUser.id;
+    } else {
+        voterId = localStorage.getItem('guestId');
+    }
+
+    if (!voterId) return null;
+
+    const vote = resource.userVotes.find(v => v.userId === voterId);
     return vote ? vote.type : null;
 }
 
