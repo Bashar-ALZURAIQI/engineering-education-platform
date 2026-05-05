@@ -375,29 +375,21 @@
             const currentUser = JSON.parse(localStorage.getItem('currentUser'));
             const isDisabled = (mode === 'view' || course.status === 'onaylandi');
 
-            // Başlık
             document.getElementById('studentModalTitle').textContent = isDisabled ? 'Kurs Detayları (Salt Okunur)' : 'Kurs Düzenle';
 
-            // Diğer öğrencilerin açıklamalarını göster
-            const otherDescContainer = document.getElementById('modalOtherDescriptions');
-            if (course.courseDescriptions && course.courseDescriptions.length > 0) {
-                otherDescContainer.innerHTML = `
-                    <h3 style="margin: 1rem 0 0.5rem;">Diğer Öğrenci Açıklamaları</h3>
-                    ${course.courseDescriptions.map(d => `
-                        <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem; border-left: 3px solid var(--primary);">
-                            <strong style="color: var(--primary); font-size: 0.85rem;">${d.studentName || 'Bilinmeyen'}</strong>
-                            <span style="font-size: 0.75rem; color: var(--gray); float: right;">${d.date}</span>
-                            <p style="margin-top: 0.25rem; font-size: 0.9rem;">${d.text}</p>
-                        </div>
-                    `).join('')}
-                `;
-            } else {
-                otherDescContainer.innerHTML = '';
-            }
-
-            // Form alanları
-            const fieldsContainer = document.getElementById('studentModalFields');
             const userResources = course.resources ? course.resources.filter(r => r.submittedBy === currentUser.id) : [];
+            const otherDescHTML = (course.courseDescriptions && course.courseDescriptions.length > 0) ? `
+                <h3 style="margin: 1rem 0 0.5rem;">Diğer Öğrenci Açıklamaları</h3>
+                ${course.courseDescriptions.map(d => `
+                    <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem; border-left: 3px solid var(--primary);">
+                        <strong style="color: var(--primary); font-size: 0.85rem;">${d.studentName || 'Bilinmeyen'}</strong>
+                        <span style="font-size: 0.75rem; color: var(--gray); float: right;">${d.date}</span>
+                        <p style="margin-top: 0.25rem; font-size: 0.9rem;">${d.text}</p>
+                    </div>
+                `).join('')}
+            ` : '';
+
+            const fieldsContainer = document.getElementById('studentModalFields');
 
             fieldsContainer.innerHTML = `
                 <div class="form-group">
@@ -428,7 +420,7 @@
                     <label class="form-label">Ders Açıklaması</label>
                     <textarea class="form-textarea" id="modalCourseDescription" ${isDisabled ? 'disabled' : ''}>${course.courseDescription || ''}</textarea>
                 </div>
-                <div id="modalOtherDescriptions"></div>
+                ${otherDescHTML}
                 <h3 style="margin: 1rem 0 0.5rem;">Kaynaklarım</h3>
                 ${userResources.length > 0 ? userResources.map(r => `
                     <div class="resource-item" style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-color); border-radius: 0.5rem;">
@@ -441,7 +433,6 @@
                 `).join('') : '<p style="color: var(--gray);">Henüz kaynak eklenmemiş.</p>'}
             `;
 
-            // Footer butonları
             const footer = document.getElementById('studentModalFooter');
             if (isDisabled) {
                 footer.innerHTML = `

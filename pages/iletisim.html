@@ -87,6 +87,16 @@
                     <textarea class="form-textarea" id="message" name="message" required></textarea>
                 </div>
 
+                <div class="form-group">
+                    <label class="form-label" for="developer" data-tr="Geliştirici Seçin" data-en="Select Developer">Geliştirici Seçin</label>
+                    <select class="form-select" id="developer" name="developer" required>
+                        <option value="">-- Geliştirici Seçin --</option>
+                        <option value="774629783aa@gmail.com">Bashar Alzuraiqi</option>
+                        <option value="774629783aa@gmail.com">Othman Faraj</option>
+                        <option value="774629783aa@gmail.com">Motaz Wali</option>
+                    </select>
+                </div>
+
                 <button type="submit" class="form-button" data-tr="Gönder" data-en="Send">Gönder</button>
             </form>
         </div>
@@ -132,10 +142,20 @@
             const name = document.getElementById('name').value;
             const email = document.getElementById('email').value;
             const message = document.getElementById('message').value;
+            const developerEmail = document.getElementById('developer').value;
             
-            alert('Teşekkürler! Mesajınız başarıyla gönderildi.');
+            if (!developerEmail) {
+                alert('Lütfen bir geliştirici seçin.');
+                return;
+            }
+            
+            const subject = encodeURIComponent(name + ' - İletişim Formu');
+            const body = encodeURIComponent('Ad: ' + name + '\nE-posta: ' + email + '\n\nMesaj:\n' + message);
+            
+            window.location.href = 'mailto:' + developerEmail + '?subject=' + subject + '&body=' + body;
             
             this.reset();
+            alert('E-posta uygulamanız açılıyor. Gönderdiğiniz için teşekkürler!');
         });
     </script>
 </body>
