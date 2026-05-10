@@ -92,7 +92,7 @@ http://localhost/muhendislik_platform/frontend/
 
 | Rol | E-posta | Şifre |
 |-----|---------|-------|
-| Admin | admin@platform.com | admin123 |
+| Admin | admin@platform.com | password |
 | Öğrenci | ahmet@example.com | password |
 
 > ⚠️ **Not:** `database.sql` içindeki hashler `password` şifresi içindir.
