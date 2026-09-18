@@ -1,31 +1,66 @@
-# Muhendislik_Egitim_Platformu
-Mühendislik öğrencileri için kapsamlı eğitim ve kaynak platformu.
+# 🎓 Engineering Education Platform
 
-# 🎓 Mühendislik Eğitim Platformu — Kurulum Kılavuzu
+### Educational and Resource Platform for Engineering Students
 
-## Proje Yapısı
+Engineering Education Platform is a web-based learning and resource platform designed to help engineering students access courses, academic resources, university information, and community-driven content from a single system.
 
-```
+The project combines a PHP/MySQL backend with a responsive HTML, CSS, and JavaScript frontend.
+
+---
+
+## 🚀 Project Overview
+
+The platform provides tools for both students and administrators.
+
+### Main Features
+
+* Student registration and authentication
+* University, faculty, and department management
+* Course publishing and approval workflows
+* Educational resource sharing
+* Resource voting
+* Student comments and feedback
+* Administrative course moderation
+* User-specific course management
+* Site statistics
+* Token-based authentication
+* Multilingual-ready frontend structure
+* PHP REST-style API
+* MySQL database integration
+
+---
+
+## 🛠️ Core Technologies
+
+`PHP` · `MySQL` · `HTML` · `CSS` · `JavaScript` · `Apache` · `PDO` · `Git` · `GitHub`
+
+---
+
+## 📁 Project Structure
+
+```text
 muhendislik_platform/
 ├── backend/
 │   ├── api/
-│   │   ├── auth.php           ← Kimlik doğrulama (giriş/kayıt/çıkış)
-│   │   ├── universiteler.php  ← Üniversite / Fakülte / Bölüm CRUD
-│   │   ├── kurslar.php        ← Kurs yönetimi (liste, ekle, onayla, reddet)
-│   │   ├── kaynaklar.php      ← Kaynaklar ve oylama sistemi
-│   │   └── yorumlar.php       ← Kullanıcı yorumları ve istatistikler
+│   │   ├── auth.php
+│   │   ├── universiteler.php
+│   │   ├── kurslar.php
+│   │   ├── kaynaklar.php
+│   │   └── yorumlar.php
 │   ├── config/
-│   │   └── veritabani.php     ← Veritabanı bağlantı ayarları (← DÜZENLE)
+│   │   └── veritabani.php
 │   ├── middleware/
-│   │   └── yardimci.php       ← Ortak yardımcı fonksiyonlar
-│   ├── api.js                 ← Frontend ↔ Backend köprüsü
-│   ├── database.sql           ← Veritabanı şeması ve başlangıç verileri
-│   └── .htaccess              ← Apache CORS ayarları
-└── frontend/                  ← Arkadaşlarınızın hazırladığı frontend
+│   │   └── yardimci.php
+│   ├── api.js
+│   ├── database.sql
+│   └── .htaccess
+│
+└── frontend/
     ├── index.html
-    ├── css/style.css
+    ├── css/
+    │   └── style.css
     ├── js/
-    │   ├── api.js             ← ← ← Backend bağlantısı (main.js yerine)
+    │   ├── api.js
     │   ├── language.js
     │   └── theme.js
     └── pages/
@@ -41,133 +76,325 @@ muhendislik_platform/
 
 ---
 
-## 🚀 Kurulum Adımları
+## ⚙️ Requirements
 
-### 1. XAMPP / WAMP / Sunucu Kurulumu
+The project requires:
 
-PHP 7.4+ ve MySQL 5.7+ gereklidir.
+* PHP 7.4 or later
+* MySQL 5.7 or later
+* Apache
+* XAMPP, WAMP, or another compatible local server environment
+* A modern web browser
 
-**XAMPP kullanıyorsanız:**
-- XAMPP'ı başlatın (Apache + MySQL)
-- `htdocs/` içine `muhendislik_platform/` klasörünü kopyalayın
+---
 
-### 2. Veritabanı Oluşturma
+## 🚀 Local Installation
 
-phpMyAdmin'i açın (`http://localhost/phpmyadmin`) ve şunu çalıştırın:
+### 1. Start the Local Server
 
-```sql
--- backend/database.sql dosyasının içeriğini buraya yapıştırın
--- veya "İçeri Aktar" sekmesini kullanarak database.sql dosyasını yükleyin
+If you are using XAMPP:
+
+1. Start Apache.
+2. Start MySQL.
+3. Copy the project folder into:
+
+```text
+htdocs/
 ```
 
-### 3. Veritabanı Bağlantısını Yapılandırma
+The resulting project path should look similar to:
 
-`backend/config/veritabani.php` dosyasını açın ve kendi bilgilerinizi girin:
+```text
+htdocs/muhendislik_platform/
+```
+
+---
+
+### 2. Create the Database
+
+Open phpMyAdmin:
+
+```text
+http://localhost/phpmyadmin
+```
+
+Import:
+
+```text
+backend/database.sql
+```
+
+You can use the **Import** tab in phpMyAdmin or execute the SQL file manually.
+
+---
+
+### 3. Configure the Database Connection
+
+Open:
+
+```text
+backend/config/veritabani.php
+```
+
+Configure your local database values:
 
 ```php
-define('DB_HOST', 'localhost');      // Genellikle localhost
+define('DB_HOST', 'localhost');
 define('DB_NAME', 'muhendislik_platform');
-define('DB_USER', 'root');           // ← Değiştirin
-define('DB_PASS', '');               // ← Değiştirin (XAMPP'ta genelde boş)
+define('DB_USER', 'root');
+define('DB_PASS', '');
 ```
 
-### 4. API URL'sini Yapılandırma
+Update these values according to your local or production environment.
 
-`frontend/js/api.js` dosyasında (veya `backend/api.js`) şu satırı bulun:
+Never commit real production database credentials to the repository.
+
+---
+
+### 4. Configure the API URL
+
+Open:
+
+```text
+frontend/js/api.js
+```
+
+or the corresponding API configuration file.
+
+Set the API base URL:
 
 ```javascript
 const API_URL = 'http://localhost/muhendislik_platform/backend/api';
 ```
 
-Bunu kendi sunucu adresinize göre değiştirin. Örnekler:
-- Yerel: `http://localhost/muhendislik_platform/backend/api`
-- cPanel: `https://siteniz.com/backend/api`
-- Alt alan: `https://api.siteniz.com`
+Example configurations:
 
-### 5. Test
+### Local Development
 
-Tarayıcıda açın:
+```text
+http://localhost/muhendislik_platform/backend/api
 ```
+
+### Standard Production Domain
+
+```text
+https://example.com/backend/api
+```
+
+### API Subdomain
+
+```text
+https://api.example.com
+```
+
+---
+
+### 5. Open the Application
+
+For local development, open:
+
+```text
 http://localhost/muhendislik_platform/frontend/
 ```
 
-**Varsayılan hesaplar:**
+---
 
-| Rol | E-posta | Şifre |
-|-----|---------|-------|
-| Admin | admin@platform.com | password |
-| Öğrenci | ahmet@example.com | password |
+## 👤 Authentication
 
-> ⚠️ **Not:** `database.sql` içindeki hashler `password` şifresi içindir.
-> Admin için gerçek şifreyi kayıt formu üzerinden değiştirmeniz önerilir.
+The project includes student and administrator authentication.
+
+Authentication operations are handled through:
+
+```text
+backend/api/auth.php
+```
+
+The system supports:
+
+* User registration
+* User login
+* User logout
+* Authenticated profile access
+* Token-based protected operations
+
+Development seed data may be included in:
+
+```text
+backend/database.sql
+```
+
+Any default or development credentials must be changed before deploying the project to a public environment.
 
 ---
 
-## 📡 API Uç Noktaları
+## 📡 API Endpoints
 
-### Kimlik Doğrulama
-| Yöntem | URL | Açıklama |
-|--------|-----|----------|
-| POST | `/auth.php?islem=giris` | Giriş yap → token döner |
-| POST | `/auth.php?islem=kayit` | Kayıt ol → token döner |
-| POST | `/auth.php?islem=cikis` | Çıkış yap |
-| GET | `/auth.php?islem=profil` | Mevcut kullanıcı bilgileri |
+### Authentication
 
-### Üniversite / Fakülte / Bölüm
-| Yöntem | URL | Açıklama |
-|--------|-----|----------|
-| GET | `/universiteler.php?islem=universiteler` | Tüm üniversiteler |
-| POST | `/universiteler.php?islem=universiteler` | Yeni üniversite (admin) |
-| GET | `/universiteler.php?islem=fakulteler&universite_id=X` | Fakülteler |
-| GET | `/universiteler.php?islem=bolumler&fakulte_id=X` | Bölümler |
-
-### Kurslar
-| Yöntem | URL | Açıklama |
-|--------|-----|----------|
-| GET | `/kurslar.php` | Onaylı kurslar (filtreli) |
-| GET | `/kurslar.php?id=X` | Kurs detayı + kaynaklar |
-| POST | `/kurslar.php` | Yeni kurs ekle (giriş gerekli) |
-| GET | `/kurslar.php?islem=bekleyen` | Onay bekleyen (admin) |
-| GET | `/kurslar.php?islem=tumu` | Tüm kurslar (admin) |
-| GET | `/kurslar.php?islem=benim` | Kullanıcının kursları |
-| PUT | `/kurslar.php?id=X&islem=durum` | Durum güncelle (admin) |
-| DELETE | `/kurslar.php?id=X` | Kurs sil (admin) |
-
-### Kaynaklar & Oylama
-| Yöntem | URL | Açıklama |
-|--------|-----|----------|
-| GET | `/kaynaklar.php?kurs_id=X` | Kursun kaynakları |
-| POST | `/kaynaklar.php?islem=oy&id=X` | Kaynak oy ver |
-| DELETE | `/kaynaklar.php?id=X` | Kaynak sil (admin) |
-
-### Yorumlar & İstatistikler
-| Yöntem | URL | Açıklama |
-|--------|-----|----------|
-| GET | `/yorumlar.php` | Tüm yorumlar |
-| POST | `/yorumlar.php` | Yorum ekle |
-| GET | `/yorumlar.php?islem=istatistik` | Site istatistikleri |
-| DELETE | `/yorumlar.php?id=X` | Yorum sil (admin) |
+| Method | Endpoint                 | Description                                 |
+| ------ | ------------------------ | ------------------------------------------- |
+| POST   | `/auth.php?islem=giris`  | Sign in and receive an authentication token |
+| POST   | `/auth.php?islem=kayit`  | Register a new user                         |
+| POST   | `/auth.php?islem=cikis`  | Sign out                                    |
+| GET    | `/auth.php?islem=profil` | Get the current user's profile              |
 
 ---
 
-## 🔐 Güvenlik Notları
+## 🏫 Universities, Faculties and Departments
 
-- Tüm şifreler **bcrypt** ile hashlenir
-- Admin ve kullanıcı işlemleri **Bearer Token** ile korunur
-- SQL injection'a karşı **PDO Prepared Statements** kullanılmaktadır
-- Canlı ortama geçmeden önce `DB_PASS` ve `IZIN_VERILEN_DOMAIN` değerlerini güncelleyin
+| Method | Endpoint                                              | Description                          |
+| ------ | ----------------------------------------------------- | ------------------------------------ |
+| GET    | `/universiteler.php?islem=universiteler`              | List all universities                |
+| POST   | `/universiteler.php?islem=universiteler`              | Add a university as an administrator |
+| GET    | `/universiteler.php?islem=fakulteler&universite_id=X` | List faculties for a university      |
+| GET    | `/universiteler.php?islem=bolumler&fakulte_id=X`      | List departments for a faculty       |
 
 ---
 
-## 💾 İlerlemeyi Kaydetme (Bağlantı kesilirse)
+## 📚 Courses
 
-Yapılan işlemler:
-- [x] MySQL veritabanı şeması (`backend/database.sql`)
-- [x] PHP API dosyaları (`backend/api/`)
-- [x] Frontend ↔ API köprüsü (`js/api.js`)
-- [x] `universiteler.html` güncellendi (API bağlantılı)
-- [x] `ders-detay.html` script güncellemesi
-- [x] `admin.html` script güncellemesi
-- [x] `ogrenci.html` script güncellemesi
-- [x] `yorumlar.html` script güncellemesi
-- [x] `giris.html` / `kayit.html` script güncellemesi
+| Method | Endpoint                        | Description                         |
+| ------ | ------------------------------- | ----------------------------------- |
+| GET    | `/kurslar.php`                  | List approved courses               |
+| GET    | `/kurslar.php?id=X`             | Get course details and resources    |
+| POST   | `/kurslar.php`                  | Submit a new course                 |
+| GET    | `/kurslar.php?islem=bekleyen`   | List courses awaiting approval      |
+| GET    | `/kurslar.php?islem=tumu`       | List all courses for administrators |
+| GET    | `/kurslar.php?islem=benim`      | List the current user's courses     |
+| PUT    | `/kurslar.php?id=X&islem=durum` | Update course status                |
+| DELETE | `/kurslar.php?id=X`             | Delete a course                     |
+
+---
+
+## 📖 Resources and Voting
+
+| Method | Endpoint                       | Description                           |
+| ------ | ------------------------------ | ------------------------------------- |
+| GET    | `/kaynaklar.php?kurs_id=X`     | List resources for a course           |
+| POST   | `/kaynaklar.php?islem=oy&id=X` | Vote for a resource                   |
+| DELETE | `/kaynaklar.php?id=X`          | Delete a resource as an administrator |
+
+---
+
+## 💬 Comments and Statistics
+
+| Method | Endpoint                         | Description                          |
+| ------ | -------------------------------- | ------------------------------------ |
+| GET    | `/yorumlar.php`                  | List comments                        |
+| POST   | `/yorumlar.php`                  | Add a comment                        |
+| GET    | `/yorumlar.php?islem=istatistik` | Get platform statistics              |
+| DELETE | `/yorumlar.php?id=X`             | Delete a comment as an administrator |
+
+---
+
+## 🔐 Security
+
+The project includes several backend security measures.
+
+### Password Protection
+
+Passwords are stored using:
+
+```text
+bcrypt
+```
+
+rather than plain-text passwords.
+
+### Protected Operations
+
+Administrator and authenticated user operations use:
+
+```text
+Bearer Token
+```
+
+authentication.
+
+### SQL Injection Protection
+
+Database operations use:
+
+```text
+PDO Prepared Statements
+```
+
+to reduce SQL injection risks.
+
+### Production Configuration
+
+Before deploying to production:
+
+* Change all development credentials.
+* Configure a strong database password.
+* Restrict allowed origins and domains.
+* Disable or remove unused development accounts.
+* Use HTTPS.
+* Protect environment-specific configuration.
+* Review administrative permissions.
+* Never expose database credentials in frontend code.
+
+---
+
+## ✅ Current Implementation Status
+
+| Component                  | Status      |
+| -------------------------- | ----------- |
+| MySQL database schema      | ✅ Completed |
+| PHP API                    | ✅ Completed |
+| Frontend-to-API connection | ✅ Completed |
+| University API integration | ✅ Completed |
+| Course detail integration  | ✅ Completed |
+| Admin page integration     | ✅ Completed |
+| Student page integration   | ✅ Completed |
+| Comments integration       | ✅ Completed |
+| Login integration          | ✅ Completed |
+| Registration integration   | ✅ Completed |
+
+---
+
+## 🎯 Project Goals
+
+The project aims to create a centralized educational environment where engineering students can:
+
+* Discover useful academic resources
+* Access course-related materials
+* Explore university information
+* Share educational resources
+* Participate in a student learning community
+* Contribute courses and content
+* Evaluate useful resources
+* Access engineering-focused educational tools
+
+---
+
+## 📌 Project Direction
+
+Future development can focus on:
+
+* Improved user interface and responsive design
+* Advanced search and filtering
+* Better course recommendation systems
+* Resource quality scoring
+* Expanded student profiles
+* Notifications
+* Analytics dashboards
+* Improved administrative workflows
+* Deployment and production hardening
+* Additional automated testing
+
+---
+
+## 🤝 Contributions
+
+Contributions, suggestions, and improvements are welcome.
+
+Before submitting major changes, review the current project structure and make sure new functionality remains compatible with the existing API and database architecture.
+
+---
+
+## 📄 License
+
+No open-source license has been added yet.
+
+Until a license is selected, all rights remain with the repository owner.
